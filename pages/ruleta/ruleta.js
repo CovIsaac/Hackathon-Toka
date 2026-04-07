@@ -1,12 +1,12 @@
 const SYMBOLS = [
-  { text: '2x', color: '#ef4444', multiplier: 2 },
-  { text: '5x', color: '#f97316', multiplier: 5 },
-  { text: '10x', color: '#eab308', multiplier: 10 },
-  { text: '1x', color: '#22c55e', multiplier: 1 },
-  { text: '20x', color: '#3b82f6', multiplier: 20 },
-  { text: '50x', color: '#8b5cf6', multiplier: 50 },
-  { text: '0x', color: '#6b7280', multiplier: 0 },
-  { text: '100x', color: '#ec4899', multiplier: 100 }
+  { text: '20', color: '#ef4444', value: 20 },
+  { text: '50', color: '#f97316', value: 50 },
+  { text: '100', color: '#eab308', value: 100 },
+  { text: '10', color: '#22c55e', value: 10 },
+  { text: '200', color: '#3b82f6', value: 200 },
+  { text: '500', color: '#8b5cf6', value: 500 },
+  { text: '0', color: '#6b7280', value: 0 },
+  { text: '1000', color: '#ec4899', value: 1000 }
 ];
 
 Page({
@@ -31,23 +31,7 @@ Page({
     }
     this.setData({ reelSymbols: reel });
   },
-  setBet(e) {
-    if (this.data.spinning) return;
-    const value = parseInt(e.target.dataset.value);
-    if (value <= this.data.balance) {
-      this.setData({ bet: value });
-    }
-  },
-  increaseBet() {
-    if (this.data.spinning) return;
-    const newBet = this.data.bet < this.data.balance ? this.data.bet + 10 : this.data.bet;
-    this.setData({ bet: newBet });
-  },
-  decreaseBet() {
-    if (this.data.spinning) return;
-    const newBet = this.data.bet > 10 ? this.data.bet - 10 : 10;
-    this.setData({ bet: newBet });
-  },
+
   goBack() {
     my.navigateBack();
   },
@@ -74,7 +58,7 @@ Page({
         // the winPosition item will be in the middle spanning [120, 240], exactly centered at 180.
         const targetOffset = -(winPosition - 1) * symbolHeight;
         
-        const prize = winSymbol.multiplier * this.data.bet;
+        const prize = winSymbol.value;
         
         this.setData({ 
           spinning: true,

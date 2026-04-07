@@ -58,38 +58,53 @@ page {
 .game-board {
   background: linear-gradient(180deg, #252542 0%, #1e1e38 100%);
   border-radius: 24rpx;
-  padding: 30rpx;
+  padding: 20rpx;
   margin-bottom: 30rpx;
   border: 2rpx solid #3d3d5c;
 }
 
+/* ── Board container ── */
 .plinko-container {
-  margin-bottom: 20rpx;
+  width: 650rpx;
+  height: 650rpx;
+  margin: 0 auto 20rpx;
+  position: relative;
+  background: radial-gradient(circle at 50% 30%, #252550 0%, #15152a 100%);
+  border-radius: 20rpx;
+  border: 2rpx solid #3d3d5c;
 }
 
+/* ── Peg pyramid ── */
 .plinko-pyramid {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
-  margin-bottom: 10rpx;
+  padding-top: 60rpx;
 }
 
 .plinko-row {
   display: flex;
   justify-content: center;
-  gap: 20rpx;
+  align-items: center;
+  gap: 66rpx;
+  height: 80rpx;
+  width: 100%;
 }
 
 .peg {
-  width: 16rpx;
-  height: 16rpx;
-  background: radial-gradient(circle, #fff 0%, #bbb 100%);
+  width: 20rpx;
+  height: 20rpx;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, #ccc 50%, #888 100%);
   border-radius: 50%;
-  box-shadow: 0 0 8rpx rgba(255,255,255,0.5);
+  box-shadow: 0 0 10rpx rgba(255,255,255,0.6), 0 2rpx 6rpx rgba(0,0,0,0.4);
 }
 
+/* ── Prize slots ── */
 .slots-row {
+  position: absolute;
+  bottom: 20rpx;
+  left: 10rpx;
+  right: 10rpx;
   display: flex;
   justify-content: space-between;
   gap: 6rpx;
@@ -97,25 +112,42 @@ page {
 
 .slot {
   flex: 1;
-  padding: 16rpx 4rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 8rpx;
-  text-align: center;
+  box-sizing: border-box;
 }
 
 .slot.gold {
   background: linear-gradient(180deg, #ffd700 0%, #b8860b 100%);
+  box-shadow: 0 0 12rpx rgba(255,215,0,0.4);
 }
 
 .slot.blue {
   background: linear-gradient(180deg, #4fc3f7 0%, #0288d1 100%);
+  box-shadow: 0 0 12rpx rgba(79,195,247,0.3);
 }
 
 .slot.red {
   background: linear-gradient(180deg, #ef5350 0%, #c62828 100%);
+  box-shadow: 0 0 12rpx rgba(239,83,80,0.3);
 }
 
 .slot.purple {
   background: linear-gradient(180deg, #ab47bc 0%, #7b1fa2 100%);
+  box-shadow: 0 0 12rpx rgba(171,71,188,0.3);
+}
+
+.slot.green {
+  background: linear-gradient(180deg, #66bb6a 0%, #388e3c 100%);
+  box-shadow: 0 0 12rpx rgba(102,187,106,0.3);
+}
+
+.slot.gray {
+  background: linear-gradient(180deg, #78909c 0%, #455a64 100%);
+  box-shadow: 0 0 12rpx rgba(120,144,156,0.3);
 }
 
 .slot-multi {
@@ -125,125 +157,31 @@ page {
   text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.3);
 }
 
-.dropper {
-  position: relative;
-  height: 80rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 20rpx;
-}
-
-.dropper-coin {
+/* ── Ball ── */
+.ball {
   position: absolute;
-  top: -30rpx;
-  transition: left 0.3s ease;
-}
-
-.coin-emoji {
-  font-size: 44rpx;
-  filter: drop-shadow(0 4rpx 8rpx rgba(0,0,0,0.3));
-}
-
-.dropper-tube {
-  width: 80rpx;
-  height: 60rpx;
-  background: #3d3d5c;
-  border-radius: 8rpx 8rpx 0 0;
-  border: 2rpx solid #5d5d7c;
-  border-bottom: none;
-  overflow: hidden;
-}
-
-.tube-fill {
-  background: linear-gradient(180deg, #ffd700 0%, #ffaa00 100%);
-  width: 100%;
-  transition: height 0.5s ease;
-  position: absolute;
-  bottom: 0;
-}
-
-.controls {
-  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
-  border-radius: 24rpx;
-  padding: 30rpx;
-  margin-bottom: 30rpx;
-  border: 2rpx solid #3d3d5c;
-}
-
-.bet-control {
-  margin-bottom: 24rpx;
-}
-
-.control-label {
-  display: block;
-  font-size: 26rpx;
-  color: #aaa;
-  margin-bottom: 16rpx;
-  text-transform: uppercase;
-  letter-spacing: 2rpx;
-}
-
-.bet-buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20rpx;
-  margin-bottom: 20rpx;
-}
-
-.bet-btn {
-  width: 70rpx;
-  height: 70rpx;
+  width: 28rpx;
+  height: 28rpx;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40rpx;
-  font-weight: 700;
+  background: radial-gradient(circle at 30% 30%, #fffde0 0%, #ffd700 35%, #e6a800 65%, #b8860b 100%);
+  box-shadow: 0 0 20rpx rgba(255,215,0,0.9),
+              0 0 40rpx rgba(255,180,0,0.4),
+              0 3rpx 6rpx rgba(0,0,0,0.5);
+  z-index: 20;
+  transform: translate(-50%, -50%);
+  transition: top 0.45s ease-out,
+              left 0.45s ease-out;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.bet-btn.minus {
-  background: linear-gradient(135deg, #ef5350 0%, #c62828 100%);
-  color: #fff;
+.ball.visible {
+  opacity: 1;
 }
 
-.bet-btn.plus {
-  background: linear-gradient(135deg, #66bb6a 0%, #2e7d32 100%);
-  color: #fff;
-}
-
-.bet-display {
-  background: #1a1a2e;
-  border-radius: 16rpx;
-  padding: 16rpx 40rpx;
-  border: 2rpx solid #3d3d5c;
-}
-
-.bet-amount {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #fff;
-}
-
-.bet-presets {
-  display: flex;
-  justify-content: center;
-  gap: 16rpx;
-}
-
-.preset-btn {
-  background: #3d3d5c;
-  color: #aaa;
-  border-radius: 12rpx;
-  padding: 12rpx 24rpx;
-  font-size: 26rpx;
-  font-weight: 600;
-}
-
-.preset-btn.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #fff;
+/* ── Play button ── */
+.controls {
+  margin-bottom: 30rpx;
 }
 
 .play-btn {
@@ -266,6 +204,7 @@ page {
   letter-spacing: 4rpx;
 }
 
+/* ── History ── */
 .history-panel {
   background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
   border-radius: 24rpx;

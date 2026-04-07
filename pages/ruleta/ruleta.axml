@@ -31,22 +31,7 @@
   </view>
 
   <view class="controls">
-    <view class="bet-control">
-      <text class="control-label">Apuesta</text>
-      <view class="bet-buttons">
-        <view class="bet-btn minus" onTap="decreaseBet">−</view>
-        <view class="bet-display">
-          <text class="bet-amount">{{bet}} TP</text>
-        </view>
-        <view class="bet-btn plus" onTap="increaseBet">+</view>
-      </view>
-      <view class="bet-presets">
-        <view class="preset-btn {{bet===10?'active':''}}" data-value="10" onTap="setBet">10</view>
-        <view class="preset-btn {{bet===50?'active':''}}" data-value="50" onTap="setBet">50</view>
-        <view class="preset-btn {{bet===100?'active':''}}" data-value="100" onTap="setBet">100</view>
-        <view class="preset-btn {{bet===500?'active':''}}" data-value="500" onTap="setBet">500</view>
-      </view>
-    </view>
+
 
     <view class="spin-btn {{canSpin ? '' : 'disabled'}}" onTap="spinWheel">
       <text class="spin-icon">🎲</text>

@@ -12,6 +12,7 @@
 
   <view class="game-board">
     <view class="plinko-container">
+      <view class="ball {{showCoin ? 'visible' : ''}}" style="top: {{coinTop}}rpx; left: {{coinLeft}}rpx;"></view>
       <view class="plinko-pyramid">
         <view class="plinko-row">
           <view class="peg"></view>
@@ -47,58 +48,23 @@
           <view class="peg"></view>
         </view>
       </view>
-      
-      <view class="slots-row">
-        <view class="slot gold"><text class="slot-multi">25x</text></view>
-        <view class="slot blue"><text class="slot-multi">5x</text></view>
-        <view class="slot red"><text class="slot-multi">2x</text></view>
-        <view class="slot purple"><text class="slot-multi">10x</text></view>
-        <view class="slot red"><text class="slot-multi">2x</text></view>
-        <view class="slot blue"><text class="slot-multi">5x</text></view>
-        <view class="slot gold"><text class="slot-multi">25x</text></view>
-      </view>
-    </view>
 
-    <view class="dropper" onTap="dropBall">
-      <view class="dropper-coin" style="left: {{coinPosition}}%">
-        <text class="coin-emoji">🪙</text>
-      </view>
-      <view class="dropper-tube">
-        <view class="tube-fill" style="height: {{tubeFill}}%"></view>
+      <view class="slots-row">
+        <view class="slot gold"><text class="slot-multi">10x</text></view>
+        <view class="slot blue"><text class="slot-multi">3x</text></view>
+        <view class="slot green"><text class="slot-multi">1x</text></view>
+        <view class="slot gray"><text class="slot-multi">0.5x</text></view>
+        <view class="slot green"><text class="slot-multi">1x</text></view>
+        <view class="slot blue"><text class="slot-multi">3x</text></view>
+        <view class="slot gold"><text class="slot-multi">10x</text></view>
       </view>
     </view>
   </view>
 
   <view class="controls">
-    <view class="bet-control">
-      <text class="control-label">Apuesta</text>
-      <view class="bet-buttons">
-        <view class="bet-btn minus" onTap="decreaseBet">−</view>
-        <view class="bet-display">
-          <text class="bet-amount">{{bet}} TP</text>
-        </view>
-        <view class="bet-btn plus" onTap="increaseBet">+</view>
-      </view>
-      <view class="bet-presets">
-        <view class="preset-btn {{bet===10?'active':''}}" onTap="setBet">10</view>
-        <view class="preset-btn {{bet===50?'active':''}}" onTap="setBet">50</view>
-        <view class="preset-btn {{bet===100?'active':''}}" onTap="setBet">100</view>
-        <view class="preset-btn {{bet===500?'active':''}}" onTap="setBet">500</view>
-      </view>
-    </view>
-
     <view class="play-btn {{canPlay ? '' : 'disabled'}}" onTap="playGame">
       <text class="play-text">{{isPlaying ? 'Jugando...' : 'SOLTAR BOLA'}}</text>
     </view>
   </view>
 
-  <view class="history-panel">
-    <text class="history-title">Historial</text>
-    <view class="history-list">
-      <view class="history-item {{item.profit > 0 ? 'win' : 'lose'}}" a:for="{{history}}" a:key="index">
-        <text class="history-emoji">{{item.profit > 0 ? '✅' : '❌'}}</text>
-        <text class="history-amount">{{item.profit > 0 ? '+' : ''}}{{item.profit}} TP</text>
-      </view>
-    </view>
-  </view>
 </view>
