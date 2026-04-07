@@ -1,0 +1,367 @@
+page {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.container {
+  padding: 30rpx;
+  padding-bottom: 140rpx;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.back-btn {
+  font-size: 40rpx;
+  color: #fff;
+  padding: 10rpx 20rpx;
+}
+
+.title {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 20rpx rgba(255,215,0,0.5);
+}
+
+.balance {
+  background: linear-gradient(135deg, #2d2d44 0%, #1a1a2e 100%);
+  border-radius: 30rpx;
+  padding: 16rpx 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  border: 2rpx solid #3d3d5c;
+}
+
+.coin-icon {
+  font-size: 36rpx;
+}
+
+.balance-amount {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.game-area {
+  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  border: 2rpx solid #3d3d5c;
+}
+
+.prize-display {
+  margin-bottom: 30rpx;
+}
+
+.prize-label {
+  display: block;
+  font-size: 22rpx;
+  color: #aaa;
+  text-align: center;
+  margin-bottom: 16rpx;
+  letter-spacing: 4rpx;
+  text-transform: uppercase;
+}
+
+.prize-reveal {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  text-align: center;
+  border: 4rpx solid #8b5cf6;
+  box-shadow: 0 0 30rpx rgba(139,92,246,0.3);
+}
+
+.prize-reveal.revealed {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: #34d399;
+  box-shadow: 0 0 30rpx rgba(52,211,153,0.3);
+}
+
+.prize-value {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 4rpx 8rpx rgba(0,0,0,0.2);
+}
+
+.prize-hint {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.8);
+  margin-top: 12rpx;
+}
+
+.scratch-card {
+  position: relative;
+  height: 280rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  margin-bottom: 30rpx;
+}
+
+.card-layers {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.layer-prize {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prize-icon {
+  font-size: 100rpx;
+  filter: drop-shadow(0 8rpx 16rpx rgba(0,0,0,0.3));
+}
+
+.layer-scratch {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #3d3d5c 0%, #2d2d44 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.5s ease;
+}
+
+.layer-scratch.scratched {
+  background: transparent;
+  opacity: 0;
+}
+
+.scratch-pattern {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.scratch-text {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #aaa;
+  letter-spacing: 4rpx;
+}
+
+.scratch-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.scratch-line {
+  width: 200rpx;
+  height: 8rpx;
+  background: #5d5d7c;
+  border-radius: 4rpx;
+}
+
+.game-status {
+  display: flex;
+  justify-content: center;
+}
+
+.status-box {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #1a1a2e;
+  border-radius: 16rpx;
+  padding: 16rpx 32rpx;
+  border: 2rpx solid #3d3d5c;
+}
+
+.status-box.active {
+  border-color: #10b981;
+}
+
+.status-emoji {
+  font-size: 32rpx;
+}
+
+.status-text {
+  font-size: 26rpx;
+  color: #aaa;
+}
+
+.controls {
+  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  border: 2rpx solid #3d3d5c;
+}
+
+.bet-control {
+  margin-bottom: 24rpx;
+}
+
+.control-label {
+  display: block;
+  font-size: 26rpx;
+  color: #aaa;
+  margin-bottom: 16rpx;
+  text-transform: uppercase;
+  letter-spacing: 2rpx;
+}
+
+.bet-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+}
+
+.bet-btn {
+  width: 70rpx;
+  height: 70rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.bet-btn.minus {
+  background: linear-gradient(135deg, #ef5350 0%, #c62828 100%);
+  color: #fff;
+}
+
+.bet-btn.plus {
+  background: linear-gradient(135deg, #66bb6a 0%, #2e7d32 100%);
+  color: #fff;
+}
+
+.bet-display {
+  background: #1a1a2e;
+  border-radius: 16rpx;
+  padding: 16rpx 40rpx;
+  border: 2rpx solid #3d3d5c;
+}
+
+.bet-amount {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 20rpx;
+}
+
+.buy-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-radius: 20rpx;
+  padding: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(245,158,11,0.4);
+}
+
+.buy-btn.disabled {
+  background: #3d3d5c;
+  box-shadow: none;
+}
+
+.btn-icon {
+  font-size: 36rpx;
+}
+
+.btn-text {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+}
+
+.result-panel {
+  margin-top: 24rpx;
+  background: #1a1a2e;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  text-align: center;
+  display: none;
+}
+
+.result-panel.show {
+  display: block;
+}
+
+.result-emoji {
+  display: block;
+  font-size: 48rpx;
+  margin-bottom: 12rpx;
+}
+
+.result-text {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.result-emoji.win {
+  color: #10b981;
+}
+
+.result-emoji.lose {
+  color: #ef5350;
+}
+
+.stats-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.stat-item {
+  flex: 1;
+  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  text-align: center;
+  border: 2rpx solid #3d3d5c;
+}
+
+.stat-label {
+  display: block;
+  font-size: 20rpx;
+  color: #aaa;
+  margin-bottom: 8rpx;
+}
+
+.stat-value {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.stat-value.win {
+  color: #10b981;
+}

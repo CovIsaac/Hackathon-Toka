@@ -1,0 +1,56 @@
+<view class="container">
+  <view class="header">
+    <view class="title-row">
+      <text class="back-btn" onTap="goBack">←</text>
+      <text class="title">Ruleta</text>
+    </view>
+    <view class="balance">
+      <text class="coin-icon">🪙</text>
+      <text class="balance-amount">{{balance}} TP</text>
+    </view>
+  </view>
+
+  <view class="game-board">
+    <view class="slot-container">
+      <view class="slot-machine">
+        <view class="reel-wrapper">
+          <view class="reel {{spinning ? 'spinning' : ''}}" style="transform: translateY({{reelOffset}}rpx)">
+            <view class="reel-symbol" a:for="{{reelSymbols}}" a:key="index" style="background: {{item.color}};">
+              <text class="sym-text">{{item.text}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="slot-overlay top"></view>
+        <view class="slot-overlay bottom"></view>
+        <view class="slot-line"></view>
+        <view class="win-popup {{showResult ? 'show' : ''}}" style="background: {{resultSymbol.color || '#000'}}">
+          <text class="win-text">{{prizeAmount > 0 ? '+' : ''}}{{prizeAmount}} TP</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="controls">
+    <view class="bet-control">
+      <text class="control-label">Apuesta</text>
+      <view class="bet-buttons">
+        <view class="bet-btn minus" onTap="decreaseBet">−</view>
+        <view class="bet-display">
+          <text class="bet-amount">{{bet}} TP</text>
+        </view>
+        <view class="bet-btn plus" onTap="increaseBet">+</view>
+      </view>
+      <view class="bet-presets">
+        <view class="preset-btn {{bet===10?'active':''}}" data-value="10" onTap="setBet">10</view>
+        <view class="preset-btn {{bet===50?'active':''}}" data-value="50" onTap="setBet">50</view>
+        <view class="preset-btn {{bet===100?'active':''}}" data-value="100" onTap="setBet">100</view>
+        <view class="preset-btn {{bet===500?'active':''}}" data-value="500" onTap="setBet">500</view>
+      </view>
+    </view>
+
+    <view class="spin-btn {{canSpin ? '' : 'disabled'}}" onTap="spinWheel">
+      <text class="spin-icon">🎲</text>
+      <text class="spin-text">{{spinning ? 'GIRANDO...' : 'GIRAR'}}</text>
+    </view>
+  </view>
+</view>

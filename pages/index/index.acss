@@ -1,0 +1,226 @@
+page {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1;
+  padding: 30rpx;
+  padding-bottom: 140rpx;
+}
+
+.header {
+  margin-bottom: 40rpx;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.logo {
+  font-size: 48rpx;
+}
+
+.title {
+  font-size: 52rpx;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 30rpx rgba(255,215,0,0.5);
+}
+
+.subtitle {
+  display: block;
+  font-size: 26rpx;
+  color: #aaa;
+}
+
+.balance-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 12rpx 32rpx rgba(102,126,234,0.4);
+}
+
+.balance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.balance-label {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.8);
+  letter-spacing: 2rpx;
+}
+
+.balance-icon {
+  font-size: 36rpx;
+}
+
+.balance-amount {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.balance-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  background: rgba(255,255,255,0.2);
+  border-radius: 16rpx;
+  padding: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.action-icon {
+  font-size: 28rpx;
+}
+
+.action-text {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+.quick-play {
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 24rpx;
+  color: #aaa;
+  letter-spacing: 4rpx;
+  margin-bottom: 20rpx;
+  text-transform: uppercase;
+}
+
+.play-card {
+  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2rpx solid #3d3d5c;
+}
+
+.play-info {
+  flex: 1;
+}
+
+.play-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6rpx;
+}
+
+.play-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #aaa;
+}
+
+.play-btn-small {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-radius: 12rpx;
+  padding: 16rpx 28rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.stats-grid {
+  display: flex;
+  gap: 16rpx;
+}
+
+.stat-box {
+  flex: 1;
+  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  text-align: center;
+  border: 2rpx solid #3d3d5c;
+}
+
+.stat-box.win {
+  border-color: #10b981;
+}
+
+.stat-value {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8rpx;
+}
+
+.stat-box.win .stat-value {
+  color: #10b981;
+}
+
+.stat-label {
+  display: block;
+  font-size: 20rpx;
+  color: #aaa;
+}
+
+.navbar {
+  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  display: flex;
+  justify-content: space-around;
+  padding: 24rpx 0;
+  border-radius: 24rpx 24rpx 0 0;
+  box-shadow: 0 -4rpx 20rpx rgba(0,0,0,0.3);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: 2rpx solid #3d3d5c;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10rpx 30rpx;
+}
+
+.nav-item.active .nav-text {
+  color: #667eea;
+  font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 44rpx;
+  margin-bottom: 6rpx;
+}
+
+.nav-text {
+  font-size: 22rpx;
+  color: #aaa;
+}

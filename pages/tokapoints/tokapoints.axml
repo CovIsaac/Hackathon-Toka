@@ -1,0 +1,92 @@
+<view class="container">
+  <view class="header">
+    <view class="title-row">
+      <text class="title">TokaPoints</text>
+    </view>
+    <view class="balance">
+      <text class="coin-icon">🪙</text>
+      <text class="balance-amount">{{balance}} TP</text>
+    </view>
+  </view>
+
+  <view class="current-balance">
+    <text class="balance-label">Tu saldo actual</text>
+    <text class="balance-value">{{balance}} TP</text>
+  </view>
+
+  <view class="packages-section">
+    <text class="section-title">PAQUETES DISPONIBLES</text>
+    <view class="packages-grid">
+      <view class="package-card" onTap="selectPackage" data-price="100" data-cost="1.99">
+        <view class="package-icon">🪙</view>
+        <text class="package-amount">100</text>
+        <text class="package-name">TokaPoints</text>
+        <text class="package-cost">$1.99</text>
+      </view>
+      <view class="package-card" onTap="selectPackage" data-price="500" data-cost="8.99">
+        <view class="package-icon">💰</view>
+        <text class="package-amount">500</text>
+        <text class="package-name">TokaPoints</text>
+        <text class="package-cost">$8.99</text>
+        <view class="badge">Popular</view>
+      </view>
+      <view class="package-card" onTap="selectPackage" data-price="1000" data-cost="15.99">
+        <view class="package-icon">💎</view>
+        <text class="package-amount">1000</text>
+        <text class="package-name">TokaPoints</text>
+        <text class="package-cost">$15.99</text>
+        <view class="badge best">Mejor valor</view>
+      </view>
+      <view class="package-card" onTap="selectPackage" data-price="2500" data-cost="34.99">
+        <view class="package-icon">🏆</view>
+        <text class="package-amount">2500</text>
+        <text class="package-name">TokaPoints</text>
+        <text class="package-cost">$34.99</text>
+      </view>
+      <view class="package-card" onTap="selectPackage" data-price="5000" data-cost="64.99">
+        <view class="package-icon">👑</view>
+        <text class="package-amount">5000</text>
+        <text class="package-name">TokaPoints</text>
+        <text class="package-cost">$64.99</text>
+      </view>
+      <view class="package-card" onTap="selectPackage" data-price="10000" data-cost="119.99">
+        <view class="package-icon">🚀</view>
+        <text class="package-amount">10000</text>
+        <text class="package-name">TokaPoints</text>
+        <text class="package-cost">$119.99</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="info-section">
+    <view class="info-card">
+      <text class="info-icon">💳</text>
+      <text class="info-title">Métodos de pago</text>
+      <text class="info-desc">Tarjetas, PayPal, crypto</text>
+    </view>
+    <view class="info-card">
+      <text class="info-icon">🎁</text>
+      <text class="info-title">Bonos disponibles</text>
+      <text class="info-desc">Hasta 20% extra</text>
+    </view>
+  </view>
+
+  <view class="navbar">
+    <view class="nav-item" onTap="navigateTo" data-page="index">
+      <text class="nav-icon">🏠</text>
+      <text class="nav-text">Inicio</text>
+    </view>
+    <view class="nav-item" onTap="navigateTo" data-page="games">
+      <text class="nav-icon">🎮</text>
+      <text class="nav-text">Juegos</text>
+    </view>
+    <view class="nav-item active" onTap="navigateTo" data-page="tokapoints">
+      <text class="nav-icon">💰</text>
+      <text class="nav-text">TokaPoints</text>
+    </view>
+    <view class="nav-item" onTap="navigateTo" data-page="premios">
+      <text class="nav-icon">🎁</text>
+      <text class="nav-text">Premios</text>
+    </view>
+  </view>
+</view>

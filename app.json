@@ -1,0 +1,15 @@
+{
+  "subPackageBuildType": "shared",
+  "pages": [
+    "pages/index/index",
+    "pages/games/games",
+    "pages/plinko/plinko",
+    "pages/rasca/rasca",
+    "pages/ruleta/ruleta",
+    "pages/tokapoints/tokapoints",
+    "pages/premios/premios"
+  ],
+  "window": {
+    "defaultTitle": "TitanDev"
+  }
+}

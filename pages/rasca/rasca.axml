@@ -1,0 +1,93 @@
+<view class="container">
+  <view class="header">
+    <view class="title-row">
+      <text class="back-btn" onTap="goBack">←</text>
+      <text class="title">Rasca y Gana</text>
+    </view>
+    <view class="balance">
+      <text class="coin-icon">🪙</text>
+      <text class="balance-amount">{{balance}} TP</text>
+    </view>
+  </view>
+
+  <view class="game-area">
+    <view class="prize-display">
+      <text class="prize-label">PREMIO OCULTO</text>
+      <view class="prize-reveal {{revealed ? 'revealed' : ''}}" onTap="revealPrize">
+        <text class="prize-value">{{revealed ? prize + ' TP' : '❓'}}</text>
+        <text class="prize-hint">{{revealed ? '¡Felicidades!' : 'Toca para revelar'}}</text>
+      </view>
+    </view>
+
+    <view class="scratch-card {{revealed ? 'revealed' : ''}}">
+      <view class="card-layers">
+        <view class="layer-prize">
+          <view class="prize-icon">{{getPrizeEmoji()}}</view>
+        </view>
+        <view class="layer-scratch {{revealed ? 'scratched' : ''}}" onTap="scratch">
+          <view class="scratch-pattern">
+            <text class="scratch-text">RASCA AQUÍ</text>
+            <view class="scratch-lines">
+              <view class="scratch-line"></view>
+              <view class="scratch-line"></view>
+              <view class="scratch-line"></view>
+              <view class="scratch-line"></view>
+              <view class="scratch-line"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="game-status">
+      <view class="status-box {{hasTicket ? 'active' : ''}}">
+        <text class="status-emoji">{{hasTicket ? '🎫' : '❌'}}</text>
+        <text class="status-text">{{hasTicket ? 'Ticket listo' : 'Sin ticket'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="controls">
+    <view class="bet-control">
+      <text class="control-label">Costo del Ticket</text>
+      <view class="bet-buttons">
+        <view class="bet-btn minus" onTap="decreaseBet">−</view>
+        <view class="bet-display">
+          <text class="bet-amount">{{bet}} TP</text>
+        </view>
+        <view class="bet-btn plus" onTap="increaseBet">+</view>
+      </view>
+    </view>
+
+    <view class="action-buttons">
+      <view class="buy-btn {{canBuy ? '' : 'disabled'}}" onTap="buyTicket">
+        <text class="btn-icon">🎟️</text>
+        <text class="btn-text">COMPRAR TICKET</text>
+      </view>
+    </view>
+
+    <view class="result-panel {{showResult ? 'show' : ''}}">
+      <text class="result-emoji {{resultProfit > 0 ? 'win' : 'lose'}}">
+        {{resultProfit > 0 ? '🎉' : '😢'}}
+      </text>
+      <text class="result-text">
+        {{resultProfit > 0 ? '¡Ganaste ' + resultProfit + ' TP!' : 'Intenta de nuevo'}}
+      </text>
+    </view>
+  </view>
+
+  <view class="stats-panel">
+    <view class="stat-item">
+      <text class="stat-label">Tickets comprados</text>
+      <text class="stat-value">{{totalTickets}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">Tickets ganados</text>
+      <text class="stat-value win">{{wins}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">Total ganado</text>
+      <text class="stat-value win">{{totalWon}} TP</text>
+    </view>
+  </view>
+</view>
