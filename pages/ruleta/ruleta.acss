@@ -39,7 +39,7 @@
 
 /* GAME BOARD */
 .game-board {
-  background: #FFFFFF;
+  background:white; /*linear-gradient(135deg, #252542 0%, #1e1e38 100%);*/
   border-radius: 24rpx;
   padding: 30rpx;
   margin: 0 28rpx 24rpx;
@@ -101,20 +101,22 @@
   top: 50%;
   width: 0; height: 0;
   transform: translateY(-50%);
-  border-top: 20rpx solid transparent;
-  border-bottom: 20rpx solid transparent;
+  border-top: 40rpx solid transparent;
+  border-bottom: 40rpx solid transparent;
 }
 .slot-line::before {
   left: 0;
   border-right: 30rpx solid #4F6BEB;
   filter: drop-shadow(0 0 10rpx #4F6BEB);
   transform: translateY(-50%) rotate(180deg);
+  filter: drop-shadow(0 0 10rpx #ffd700);
 }
 .slot-line::after {
   right: 0;
   border-left: 30rpx solid #4F6BEB;
   filter: drop-shadow(0 0 10rpx #4F6BEB);
   transform: translateY(-50%) rotate(180deg);
+  filter: drop-shadow(0 0 10rpx #ffd700);
 }
 
 /* CONTROLS */

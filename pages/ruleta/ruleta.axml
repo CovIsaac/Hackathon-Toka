@@ -34,8 +34,11 @@
 
 
     <view class="spin-btn {{canSpin ? '' : 'disabled'}}" onTap="spinWheel">
-      <text class="spin-icon">🎲</text>
-      <text class="spin-text">{{spinning ? 'GIRANDO...' : 'GIRAR'}}</text>
+      <view class="spin-btn-shadow"></view>
+      <view class="spin-btn-front">
+        <text class="spin-icon">🎲</text>
+        <text class="spin-text">{{spinning ? 'GIRANDO...' : 'GIRAR'}}</text>
+      </view>
     </view>
   </view>
 </view>
