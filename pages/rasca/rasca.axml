@@ -7,67 +7,120 @@
         <view class="back-btn-wrap" onTap="goBack">
           <text class="back-arrow">←</text>
         </view>
-        <text class="header-title">Rasca y Gana</text>
+        <text class="header-title">Cofre del Destino</text>
         <view class="balance-chip">
           <text class="coin-icon">🪙</text>
-          <text class="balance-amount">{{balance}} TP</text>
+          <text class="balance-amount">{{balance}} TC</text>
         </view>
       </view>
-      <text class="header-subtitle">Comprá tu ticket y rascá para ganar</text>
+      <text class="header-subtitle">Tocá el cofre y probá tu suerte</text>
     </view>
   </view>
 
   <!-- ── CONTENIDO PRINCIPAL ── -->
   <view class="content-area">
 
-    <view class="card-wrapper">
-      <view class="card-header">
-        <text class="card-badge">🎟️ TICKET OFICIAL</text>
-        <text class="card-title">Rasca y Gana</text>
-        <text class="card-subtitle">Rascá la superficie para revelar tu premio</text>
+    <!-- ARENA DEL COFRE -->
+    <view class="arena-card">
+
+      <!-- Tier ladder (top) -->
+      <view class="tier-ladder">
+        <view class="tier-pip {{currentTier >= 5 ? 'active legendary' : 'inactive'}}">
+          <text class="pip-label">Legendario</text>
+        </view>
+        <view class="tier-pip {{currentTier >= 4 ? 'active epic' : 'inactive'}}">
+          <text class="pip-label">Épico</text>
+        </view>
+        <view class="tier-pip {{currentTier >= 3 ? 'active rare' : 'inactive'}}">
+          <text class="pip-label">Raro</text>
+        </view>
+        <view class="tier-pip {{currentTier >= 2 ? 'active uncommon' : 'inactive'}}">
+          <text class="pip-label">Poco Común</text>
+        </view>
+        <view class="tier-pip {{currentTier >= 1 ? 'active common' : 'inactive'}}">
+          <text class="pip-label">Común</text>
+        </view>
       </view>
 
-      <view class="canvas-section">
-        <view class="canvas-wrapper" onTouchStart="onTouchStart" onTouchMove="onTouchMove" onTouchEnd="onTouchEnd">
-          <canvas
-            id="scratchCanvas"
-            class="scratch-canvas"
-            onReady="onCanvasReady"
-          />
-          <view class="prize-display" a:if="{{showPrize}}">
-            <text class="prize-value">{{prize}}</text>
-            <text class="prize-label">TokaPoints</text>
+      <!-- Arena del brillo -->
+      <view class="chest-arena tier-bg-{{tierClass}}">
+
+        <!-- Aura exterior -->
+        <view class="aura aura-outer tier-aura-{{tierClass}} {{phase === 'playing' ? 'pulsing' : ''}}"></view>
+        <view class="aura aura-mid tier-aura-{{tierClass}} {{phase === 'playing' ? 'pulsing-mid' : ''}}"></view>
+
+        <!-- Cofre principal (tappable cuando está en juego) -->
+        <view
+          class="chest-wrap {{phase === 'playing' ? 'tappable' : ''}} {{chestAnim}}"
+          onTap="tapChest"
+        >
+          <text class="chest-emoji {{phase === 'playing' ? 'chest-glow-' + tierClass : ''}}">
+            {{phase === 'finished' ? '🎊' : '🎁'}}
+          </text>
+          <view class="tap-ripple" a:if="{{phase === 'playing'}}"></view>
+        </view>
+
+        <!-- Mensaje de estado debajo del cofre -->
+        <view class="status-area">
+          <!-- Idle -->
+          <text class="status-hint" a:if="{{phase === 'idle'}}">Presioná "Iniciar" para comenzar</text>
+
+          <!-- Playing -->
+          <view class="playing-status" a:if="{{phase === 'playing'}}">
+            <view class="tier-badge-active tier-badge-{{tierClass}}">
+              <text class="tier-badge-name">{{tierName || '¡Toca el cofre!'}}</text>
+            </view>
+            <text class="tap-hint">Tocá para seguir intentando suerte →</text>
+          </view>
+
+          <!-- Finished -->
+          <view class="finish-status" a:if="{{phase === 'finished'}}">
+            <view class="final-tier-badge tier-badge-{{tierClass}}">
+              <text class="final-tier-name">{{tierName || 'Sin suerte'}}</text>
+            </view>
+            <view class="prize-reveal">
+              <text class="prize-amount">{{prize}} TC</text>
+              <text class="prize-label">ganados</text>
+            </view>
           </view>
         </view>
-      </view>
 
-      <view class="card-footer" a:if="{{hasTicket && !finished}}">
-        <view class="total-bar">
-          <text class="total-label">Premio acumulado</text>
-          <text class="total-value">{{prize}} TP</text>
-        </view>
-        <view class="progress-track">
-          <view class="progress-fill" style="width: {{scratchedPercent}}%"></view>
-        </view>
-        <text class="progress-hint">{{scratchedPercent}}% rascado</text>
-      </view>
-    </view>
+      </view><!-- /chest-arena -->
 
-    <!-- ── BOTÓN DE ACCIÓN ── -->
+    </view><!-- /arena-card -->
+
+    <!-- ── CONTROLES ── -->
     <view class="controls">
-      <view class="buy-btn {{canBuy ? '' : 'disabled'}}" onTap="buyTicket">
-        <text class="btn-text">{{hasTicket ? 'Rascando...' : 'Comprar Ticket · 10 TP'}}</text>
+
+      <!-- Botón Iniciar (solo cuando idle) -->
+      <view
+        class="start-btn {{balance < cost ? 'disabled' : ''}}"
+        onTap="startGame"
+        a:if="{{phase === 'idle'}}"
+      >
+        <text class="start-btn-icon">🎁</text>
+        <text class="start-btn-text">Iniciar Juego · 10 TC</text>
       </view>
 
-      <view class="result-panel {{showResult ? 'show' : ''}}">
-        <text class="result-emoji">{{resultProfit > 0 ? '🎉' : '😢'}}</text>
+      <!-- Botón Rendirse (cuando playing) -->
+      <view class="surrender-btn" onTap="surrender" a:if="{{phase === 'playing'}}">
+        <text class="surrender-text">Cobrar Premio Actual</text>
+      </view>
+
+      <!-- Panel resultado (cuando finished) -->
+      <view class="result-panel show" a:if="{{phase === 'finished'}}">
+        <text class="result-emoji">{{resultProfit >= 0 ? '✨' : '😢'}}</text>
         <view class="result-body">
-          <text class="result-label">{{resultProfit > 0 ? '¡Ganaste!' : 'Esta vez no fue'}}</text>
-          <text class="result-text {{resultProfit > 0 ? 'win' : 'lose'}}">
-            {{resultProfit > 0 ? '+' + resultProfit + ' TP' : resultProfit + ' TP'}}
+          <text class="result-label">{{tierName ? '¡Llegaste a ' + tierName + '!' : 'Sin suerte esta vez'}}</text>
+          <text class="result-amount {{resultProfit >= 0 ? 'win' : 'lose'}}">
+            {{resultProfit >= 0 ? '+' + resultProfit + ' TC' : resultProfit + ' TC'}}
           </text>
         </view>
+        <view class="play-again-btn" onTap="resetGame">
+          <text class="play-again-text">Jugar de nuevo</text>
+        </view>
       </view>
+
     </view>
 
   </view>

@@ -68,10 +68,6 @@
   </view>
 
   <view class="navbar">
-    <view class="nav-item" onTap="navigateTo" data-page="index">
-      <text class="nav-icon">🏠</text>
-      <text class="nav-text">Inicio</text>
-    </view>
     <view class="nav-item" onTap="navigateTo" data-page="games">
       <text class="nav-icon">🎮</text>
       <text class="nav-text">Juegos</text>

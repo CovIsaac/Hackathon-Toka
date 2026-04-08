@@ -161,17 +161,4 @@
     </view>
   </view>
 
-  <!-- Stats -->
-  <view class="stats-row">
-    <view class="stat-card">
-      <text class="stat-icon">⭐</text>
-      <text class="stat-val">{{totalGenerated}}</text>
-      <text class="stat-lbl">Total generado</text>
-    </view>
-    <view class="stat-card">
-      <text class="stat-icon">🛡️</text>
-      <text class="stat-val">{{eventsAttended}}</text>
-      <text class="stat-lbl">Eventos atendidos</text>
-    </view>
-  </view>
 </view>

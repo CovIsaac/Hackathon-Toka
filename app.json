@@ -1,7 +1,6 @@
 {
   "subPackageBuildType": "shared",
   "pages": [
-    "pages/index/index",
     "pages/games/games",
     "pages/plinko/plinko",
     "pages/rasca/rasca",

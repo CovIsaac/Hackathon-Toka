@@ -1,4 +1,4 @@
-﻿page {
+page {
   background: #F5F6FA;
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
@@ -132,19 +132,15 @@
   z-index: 20;
   transform: translate(-50%, -50%) scale(1);
   transition:
-    top 0.42s cubic-bezier(0.4, 0.0, 0.6, 1.0),
-    left 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    transform 0.15s ease-out,
+    transform 0.1s ease-out,
     opacity 0.15s ease;
   opacity: 0;
   pointer-events: none;
 }
 .ball.visible { opacity: 1; }
 .ball.bouncing {
-  transform: translate(-50%, -50%) scaleX(1.35) scaleY(0.72);
+  transform: translate(-50%, -50%) scaleX(1.15) scaleY(0.85); /* Squash slightly */
   transition:
-    top 0.42s cubic-bezier(0.4, 0.0, 0.6, 1.0),
-    left 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     transform 0.08s ease-out,
     opacity 0.15s ease;
 }

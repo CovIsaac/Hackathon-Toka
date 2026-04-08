@@ -1,193 +1,133 @@
-const MAX_SCRATCH_PERCENT = 70;
-
 Page({
   data: {
     balance: 500,
     cost: 10,
-    hasTicket: false,
-    canBuy: true,
-    showResult: false,
-    resultProfit: 0,
+
+    // Game phase: 'idle' | 'playing' | 'finished'
+    phase: 'idle',
+
+    // Current tier info (0 = none reached yet)
+    currentTier: 0,
+    tierName: '',
+    tierClass: '',
     prize: 0,
-    showPrize: false,
-    finished: false,
-    scratchedPercent: 0,
-    scratchStarted: false,
-    isScratching: false
+
+    // Animation class on the chest ('', 'bounce', 'fail-shake')
+    chestAnim: '',
+
+    // Result
+    resultProfit: 0,
+
+    // Cooldown to prevent double-taps
+    tapping: false,
   },
-  ctx: null,
-  canvasWidth: 600,
-  canvasHeight: 300,
-  touchStartX: 0,
-  touchStartY: 0,
-  hasStartedScratching: false,
-  onCanvasReady(e) {
-    const query = my.createSelectorQuery();
-    query.select('#scratchCanvas')
-      .node()
-      .exec((res) => {
-        const canvas = res[0].node;
-        this.ctx = canvas.getContext('2d');
-        const dpr = my.getSystemInfoSync().pixelRatio || 2;
-        canvas.width = this.canvasWidth * dpr;
-        canvas.height = this.canvasHeight * dpr;
-        this.ctx.scale(dpr, dpr);
-      });
-  },
+
+  rewardTiers: [
+    { name: 'Común',      prob: 1.00, reward: 2,   class: 'common'   },
+    { name: 'Poco Común', prob: 0.70, reward: 10,  class: 'uncommon' },
+    { name: 'Raro',       prob: 0.40, reward: 25,  class: 'rare'     },
+    { name: 'Épico',      prob: 0.20, reward: 60,  class: 'epic'     },
+    { name: 'Legendario', prob: 0.10, reward: 200, class: 'legendary'},
+  ],
+
   goBack() {
     my.navigateBack();
   },
-  generatePrize() {
-    const prizes = [0, 0, 0, 0, 0, 2, 3, 5, 15];
-    const index = Math.floor(Math.random() * prizes.length);
-    return prizes[index];
-  },
-  drawCover() {
-    if (!this.ctx) return;
-    const ctx = this.ctx;
-    const dpr = my.getSystemInfoSync().pixelRatio || 2;
-    
-    ctx.fillStyle = '#5a5a7a';
-    ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
-    
-    ctx.strokeStyle = '#6d6d8c';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 20; i++) {
-      const x = Math.random() * this.canvasWidth;
-      const y = Math.random() * this.canvasHeight;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 30, y + 30);
-      ctx.stroke();
-    }
-    
-    ctx.fillStyle = '#8888a0';
-    ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('ARRASÁ PARA RASCAR', this.canvasWidth / 2, this.canvasHeight / 2);
-  },
-  initCanvas() {
-    if (!this.ctx) return;
-    const dpr = my.getSystemInfoSync().pixelRatio || 2;
-    const canvas = document ? document.getElementById('scratchCanvas') : null;
-    if (canvas) {
-      canvas.width = this.canvasWidth * dpr;
-      canvas.height = this.canvasHeight * dpr;
-    }
-    this.ctx.scale(dpr, dpr);
-    this.drawCover();
-  },
-  buyTicket() {
-    if (this.data.cost > this.data.balance || this.data.hasTicket) return;
-    
-    const prize = this.generatePrize();
-    
+
+  // ── Iniciar el juego, cobra los 10 TC ──
+  startGame() {
+    if (this.data.balance < this.data.cost || this.data.phase !== 'idle') return;
+
     this.setData({
       balance: this.data.balance - this.data.cost,
-      hasTicket: true,
-      canBuy: false,
-      showResult: false,
+      phase: 'playing',
+      currentTier: 0,
+      tierName: '',
+      tierClass: '',
+      prize: 0,
+      chestAnim: '',
       resultProfit: 0,
-      prize: prize,
-      showPrize: false,
-      finished: false,
-      scratchedPercent: 0,
-      scratchStarted: false,
-      isScratching: false
     });
-    
-    setTimeout(() => {
-      this.initCanvas();
-    }, 100);
   },
-  onTouchStart(e) {
-    if (!this.data.hasTicket || this.data.finished) return;
-    
-    this.touchStartX = e.touches[0].pageX;
-    this.touchStartY = e.touches[0].pageY;
-    this.setData({ isScratching: true });
-    
-    this.scratchAt(e.touches[0].pageX, e.touches[0].pageY);
-  },
-  onTouchMove(e) {
-    if (!this.data.hasTicket || this.data.finished || !this.data.isScratching) return;
-    
-    this.scratchAt(e.touches[0].pageX, e.touches[0].pageY);
-  },
-  onTouchEnd(e) {
-    if (!this.data.hasTicket || this.data.finished) return;
-    
-    this.setData({ isScratching: false });
-    this.checkScratchProgress();
-  },
-  scratchAt(x, y) {
-    if (!this.ctx) return;
-    
-    const query = my.createSelectorQuery();
-    query.select('#scratchCanvas')
-      .boundingClientRect()
-      .exec((res) => {
-        if (!res[0]) return;
-        
-        const rect = res[0];
-        const canvasX = x - rect.left;
-        const canvasY = y - rect.top;
-        
-        const ctx = this.ctx;
-        ctx.globalCompositeOperation = 'destination-out';
-        
-        ctx.beginPath();
-        ctx.arc(canvasX, canvasY, 25, 0, Math.PI * 2);
-        ctx.fill();
-        
-        ctx.globalCompositeOperation = 'source-over';
-        
-        if (!this.hasStartedScratching) {
-          this.hasStartedScratching = true;
-          this.setData({ scratchStarted: true, showPrize: true });
-        }
-      });
-  },
-  checkScratchProgress() {
-    if (!this.ctx) return;
-    
-    const dpr = my.getSystemInfoSync().pixelRatio || 2;
-    const imageData = this.ctx.getImageData(0, 0, this.canvasWidth * dpr, this.canvasHeight * dpr);
-    const data = imageData.data;
-    
-    let transparentPixels = 0;
-    const totalPixels = data.length / 4;
-    const sampleRate = 4;
-    
-    for (let i = 3; i < data.length; i += 4 * sampleRate) {
-      if (data[i] === 0) {
-        transparentPixels++;
-      }
+
+  // ── El jugador toca el cofre ──
+  tapChest() {
+    if (this.data.phase !== 'playing' || this.data.tapping) return;
+
+    const nextIndex = this.data.currentTier; // next tier to attempt (0-based index)
+
+    // Already at max tier?
+    if (nextIndex >= this.rewardTiers.length) {
+      this.finishGame();
+      return;
     }
-    
-    const sampledTotal = totalPixels / sampleRate;
-    const percent = Math.round((transparentPixels / sampledTotal) * 100);
-    
-    this.setData({ scratchedPercent: percent });
-    
-    if (percent >= MAX_SCRATCH_PERCENT) {
-      this.finishScratching();
-    }
-  },
-  finishScratching() {
-    if (this.data.finished) return;
-    
-    this.setData({ finished: true });
-    
-    setTimeout(() => {
-      const profit = this.data.prize - this.data.cost;
+
+    // Lock against double-taps
+    this.setData({ tapping: true });
+
+    const tier = this.rewardTiers[nextIndex];
+    const luck = Math.random();
+    const success = luck <= tier.prob;
+
+    if (success) {
+      // Advance to this tier
       this.setData({
-        balance: this.data.balance + this.data.prize,
-        hasTicket: false,
-        canBuy: true,
-        showResult: true,
-        resultProfit: profit
+        currentTier: nextIndex + 1,
+        tierName: tier.name,
+        tierClass: tier.class,
+        prize: tier.reward,
+        chestAnim: 'bounce',
       });
-    }, 500);
-  }
+
+      // Clear animation class after it plays, then allow next tap
+      setTimeout(() => {
+        this.setData({ chestAnim: '', tapping: false });
+
+        // If we just reached max tier, auto-finish
+        if (nextIndex + 1 >= this.rewardTiers.length) {
+          this.finishGame();
+        }
+      }, 600);
+
+    } else {
+      // Failed — play fail shake then finish
+      this.setData({ chestAnim: 'fail-shake' });
+      setTimeout(() => {
+        this.setData({ chestAnim: '', tapping: false });
+        this.finishGame();
+      }, 700);
+    }
+  },
+
+  // ── El jugador decide cobrar lo que tiene ──
+  surrender() {
+    if (this.data.phase !== 'playing') return;
+    this.finishGame();
+  },
+
+  // ── Finalizar el juego y mostrar resultado ──
+  finishGame() {
+    const prize = this.data.prize;
+    const profit = prize - this.data.cost;
+
+    this.setData({
+      phase: 'finished',
+      chestAnim: '',
+      balance: this.data.balance + prize,
+      resultProfit: profit,
+    });
+  },
+
+  // ── Volver a jugar ──
+  resetGame() {
+    this.setData({
+      phase: 'idle',
+      currentTier: 0,
+      tierName: '',
+      tierClass: '',
+      prize: 0,
+      chestAnim: '',
+      resultProfit: 0,
+    });
+  },
 });
