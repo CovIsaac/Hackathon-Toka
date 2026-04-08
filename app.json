@@ -6,6 +6,8 @@
     "pages/plinko/plinko",
     "pages/rasca/rasca",
     "pages/ruleta/ruleta",
+    "pages/hilo/hilo",
+    "pages/goldentree/goldentree",
     "pages/tokapoints/tokapoints",
     "pages/premios/premios"
   ],

@@ -11,83 +11,52 @@
   </view>
 
   <view class="game-area">
-    <view class="prize-display">
-      <text class="prize-label">PREMIO OCULTO</text>
-      <view class="prize-reveal {{revealed ? 'revealed' : ''}}" onTap="revealPrize">
-        <text class="prize-value">{{revealed ? prize + ' TP' : '❓'}}</text>
-        <text class="prize-hint">{{revealed ? '¡Felicidades!' : 'Toca para revelar'}}</text>
+    <view class="card-wrapper">
+      <view class="card-header">
+        <text class="card-title">🎟️ RASCA Y GANA</text>
+        <text class="card-subtitle">Elige 3 casillas — ¡elige bien!</text>
       </view>
-    </view>
 
-    <view class="scratch-card {{revealed ? 'revealed' : ''}}">
-      <view class="card-layers">
-        <view class="layer-prize">
-          <view class="prize-icon">{{getPrizeEmoji()}}</view>
-        </view>
-        <view class="layer-scratch {{revealed ? 'scratched' : ''}}" onTap="scratch">
-          <view class="scratch-pattern">
-            <text class="scratch-text">RASCA AQUÍ</text>
-            <view class="scratch-lines">
-              <view class="scratch-line"></view>
-              <view class="scratch-line"></view>
-              <view class="scratch-line"></view>
-              <view class="scratch-line"></view>
-              <view class="scratch-line"></view>
-            </view>
+      <view class="scratch-grid">
+        <view 
+          class="scratch-cell {{item.scratched ? 'scratched' : ''}} {{finished && !item.scratched ? 'missed' : ''}}" 
+          a:for="{{cells}}" 
+          a:key="id"
+          data-id="{{item.id}}" 
+          onTap="scratchCell"
+        >
+          <view class="cell-cover" a:if="{{!item.scratched}}">
+            <text class="cell-cover-text">?</text>
+          </view>
+          <view class="cell-prize {{item.prize > 0 ? 'has-prize' : 'no-prize'}}" a:if="{{item.scratched}}">
+            <text class="cell-prize-value">{{item.prize > 0 ? item.prize : '✗'}}</text>
+            <text class="cell-prize-label" a:if="{{item.prize > 0}}">TP</text>
           </view>
         </view>
       </view>
-    </view>
 
-    <view class="game-status">
-      <view class="status-box {{hasTicket ? 'active' : ''}}">
-        <text class="status-emoji">{{hasTicket ? '🎫' : '❌'}}</text>
-        <text class="status-text">{{hasTicket ? 'Ticket listo' : 'Sin ticket'}}</text>
+      <view class="card-footer" a:if="{{hasTicket && !finished}}">
+        <view class="total-bar">
+          <text class="total-label">Acumulado:</text>
+          <text class="total-value">{{totalPrize}} TP</text>
+        </view>
+        <view class="scratches-left">
+          <text class="scratches-text">{{maxScratches - scratchedCount}} restantes</text>
+        </view>
       </view>
     </view>
   </view>
 
   <view class="controls">
-    <view class="bet-control">
-      <text class="control-label">Costo del Ticket</text>
-      <view class="bet-buttons">
-        <view class="bet-btn minus" onTap="decreaseBet">−</view>
-        <view class="bet-display">
-          <text class="bet-amount">{{bet}} TP</text>
-        </view>
-        <view class="bet-btn plus" onTap="increaseBet">+</view>
-      </view>
-    </view>
-
-    <view class="action-buttons">
-      <view class="buy-btn {{canBuy ? '' : 'disabled'}}" onTap="buyTicket">
-        <text class="btn-icon">🎟️</text>
-        <text class="btn-text">COMPRAR TICKET</text>
-      </view>
+    <view class="buy-btn {{canBuy ? '' : 'disabled'}}" onTap="buyTicket">
+      <text class="btn-text">{{hasTicket ? 'RASCANDO...' : 'COMPRAR TICKET (10 TP)'}}</text>
     </view>
 
     <view class="result-panel {{showResult ? 'show' : ''}}">
-      <text class="result-emoji {{resultProfit > 0 ? 'win' : 'lose'}}">
-        {{resultProfit > 0 ? '🎉' : '😢'}}
+      <text class="result-emoji">{{resultProfit > 0 ? '🎉' : '😢'}}</text>
+      <text class="result-text {{resultProfit > 0 ? 'win' : 'lose'}}">
+        {{resultProfit > 0 ? '+' + resultProfit + ' TP' : resultProfit + ' TP'}}
       </text>
-      <text class="result-text">
-        {{resultProfit > 0 ? '¡Ganaste ' + resultProfit + ' TP!' : 'Intenta de nuevo'}}
-      </text>
-    </view>
-  </view>
-
-  <view class="stats-panel">
-    <view class="stat-item">
-      <text class="stat-label">Tickets comprados</text>
-      <text class="stat-value">{{totalTickets}}</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-label">Tickets ganados</text>
-      <text class="stat-value win">{{wins}}</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-label">Total ganado</text>
-      <text class="stat-value win">{{totalWon}} TP</text>
     </view>
   </view>
 </view>

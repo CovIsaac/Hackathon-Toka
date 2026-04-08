@@ -1,0 +1,106 @@
+<view class="container">
+  <view class="header">
+    <view class="title-row">
+      <text class="back-btn" onTap="goBack">←</text>
+      <text class="title">Árbol Dorado</text>
+    </view>
+    <view class="balance">
+      <text class="coin-icon">🪙</text>
+      <text class="balance-amount">{{balance}} TP</text>
+    </view>
+  </view>
+
+  <!-- Event Banner -->
+  <view class="event-banner" a:if="{{activeEvent}}" onTap="atenderEvento">
+    <view class="event-icon-wrap">
+      <text class="event-emoji">{{activeEvent.emoji}}</text>
+    </view>
+    <view class="event-info">
+      <text class="event-name">{{activeEvent.name}}</text>
+      <text class="event-hint">Toca para: {{activeEvent.action}}</text>
+    </view>
+    <view class="event-action-btn">
+      <text class="event-action-text">RESOLVER</text>
+    </view>
+  </view>
+
+  <!-- Tree Display -->
+  <view class="tree-area">
+    <view class="tree-scene">
+      <!-- Glow behind tree -->
+      <view class="tree-glow stage-{{stage}}"></view>
+
+      <!-- Canopy -->
+      <view class="tree-canopy stage-{{stage}}">
+        <view class="canopy-layer c1"></view>
+        <view class="canopy-layer c2" a:if="{{stage >= 2}}"></view>
+        <view class="canopy-layer c3" a:if="{{stage >= 4}}"></view>
+      </view>
+
+      <!-- Trunk -->
+      <view class="tree-trunk stage-{{stage}}"></view>
+
+      <!-- Ground -->
+      <view class="tree-ground"></view>
+
+      <!-- Generating indicator -->
+      <view class="gen-indicator {{generating ? 'active' : 'paused'}}">
+        <text class="gen-dot">●</text>
+        <text class="gen-text">{{generating ? '+' + stageRate + ' TP / 30s' : 'PAUSADO'}}</text>
+      </view>
+    </view>
+
+    <!-- Stage info -->
+    <view class="stage-info">
+      <text class="stage-label">Etapa {{stage + 1}} / 10</text>
+      <text class="stage-name">{{stageName}}</text>
+    </view>
+
+    <!-- Progress bar -->
+    <view class="progress-section" a:if="{{!isMaxStage}}">
+      <view class="progress-bar-bg">
+        <view class="progress-bar-fill" style="width: {{progressPercent}}%"></view>
+      </view>
+      <view class="progress-info">
+        <text class="progress-next">Siguiente: {{nextStageName}}</text>
+        <text class="progress-time">{{timeToNext}}</text>
+      </view>
+    </view>
+    <view class="max-badge" a:if="{{isMaxStage}}">
+      <text class="max-text">👑 NIVEL MÁXIMO</text>
+    </view>
+  </view>
+
+  <!-- Bank & Actions -->
+  <view class="bank-section">
+    <view class="bank-display">
+      <view class="bank-info">
+        <text class="bank-label">TP Generados</text>
+        <text class="bank-amount">{{bankedTP}} TP</text>
+      </view>
+      <view class="cobrar-btn {{canCobrar ? '' : 'disabled'}}" onTap="cobrar">
+        <text class="cobrar-text">COBRAR</text>
+      </view>
+    </view>
+
+    <view class="action-row">
+      <view class="regar-btn {{canRegar ? '' : 'disabled'}}" onTap="regar">
+        <text class="regar-emoji">💧</text>
+        <text class="regar-text">REGAR (20 TP)</text>
+        <text class="regar-hint">+10 min crecimiento</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Stats -->
+  <view class="stats-row">
+    <view class="stat-card">
+      <text class="stat-val">{{totalGenerated}}</text>
+      <text class="stat-lbl">Total generado</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-val">{{eventsAttended}}</text>
+      <text class="stat-lbl">Eventos atendidos</text>
+    </view>
+  </view>
+</view>

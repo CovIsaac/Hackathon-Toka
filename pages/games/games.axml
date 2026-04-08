@@ -44,6 +44,28 @@
         </view>
         <view class="game-arrow">→</view>
       </view>
+
+      <view class="game-card" onTap="goToGame" data-game="hilo">
+        <view class="game-icon-wrapper hilo">
+          <text class="game-icon">🎴</text>
+        </view>
+        <view class="game-info">
+          <text class="game-name">Hi-Lo</text>
+          <text class="game-desc">¿Mayor o menor? Tú decides</text>
+        </view>
+        <view class="game-arrow">→</view>
+      </view>
+
+      <view class="game-card" onTap="goToGame" data-game="goldentree">
+        <view class="game-icon-wrapper goldentree">
+          <text class="game-icon">🌳</text>
+        </view>
+        <view class="game-info">
+          <text class="game-name">Árbol Dorado</text>
+          <text class="game-desc">Cultiva y genera TP pasivamente</text>
+        </view>
+        <view class="game-arrow">→</view>
+      </view>
     </view>
   </view>
 
