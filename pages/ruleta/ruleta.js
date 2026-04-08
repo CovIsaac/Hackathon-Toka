@@ -1,12 +1,12 @@
 const SYMBOLS = [
-  { text: '20', color: '#ef4444', value: 20 },
-  { text: '50', color: '#f97316', value: 50 },
-  { text: '100', color: '#eab308', value: 100 },
-  { text: '10', color: '#22c55e', value: 10 },
-  { text: '200', color: '#3b82f6', value: 200 },
-  { text: '500', color: '#8b5cf6', value: 500 },
-  { text: '0', color: '#6b7280', value: 0 },
-  { text: '1000', color: '#ec4899', value: 1000 }
+  { text: '0', color: '##131313', value: 0 },
+  { text: '10', color: '#51aa5f', value: 10 },
+  { text: '20', color: '#80c2dc', value: 20 },
+  { text: '50', color: '#3388c6', value: 50 },
+  { text: '100', color: '#dd6860', value: 100 },
+  { text: '200', color: '#e37d6b', value: 200 },
+  { text: '500', color: '#22345a', value: 500 },
+  { text: '1000', color: '#c29706', value: 1000 }
 ];
 
 Page({
@@ -50,13 +50,13 @@ Page({
       setTimeout(() => {
         const winIndex = Math.floor(Math.random() * SYMBOLS.length);
         const winSymbol = SYMBOLS[winIndex];
-        const symbolHeight = 120;
+        const symbolHeight = 320;
         
         // Pick element further down to ensure a long spin (set 3: indices 24-31)
         const winPosition = 24 + winIndex;
         // The container displays 3 items. If we offset so winPosition - 1 is at top (translating by -(winPosition - 1) * height),
         // the winPosition item will be in the middle spanning [120, 240], exactly centered at 180.
-        const targetOffset = -(winPosition - 1) * symbolHeight;
+        const targetOffset = -(winPosition-1 ) * symbolHeight;
         
         const prize = winSymbol.value;
         

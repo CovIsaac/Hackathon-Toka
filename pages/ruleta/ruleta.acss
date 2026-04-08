@@ -66,18 +66,20 @@ page {
 }
 
 .slot-container {
-  width: 220rpx;
-  height: 360rpx;
+  width: 350rpx;
+  height: 960rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  /*background: #ad62bc;*/
+
 }
 
 .slot-machine {
   position: relative;
-  width: 200rpx;
-  height: 360rpx;
-  background: #0d0d1a;
+  width: 400rpx;
+  height: 950rpx;
+  background: #0d0d1a00;
   border-radius: 20rpx;
   overflow: hidden;
   border: 8rpx solid #ffd700;
@@ -112,8 +114,8 @@ page {
 }
 
 .reel-symbol {
-  width: 200rpx;
-  height: 120rpx;
+  width: 350rpx;
+  height: 320rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,11 +154,35 @@ page {
   top: 50%;
   left: -10rpx;
   right: -10rpx;
-  height: 6rpx;
-  background: #ffd700;
+  height: 0;
   transform: translateY(-50%);
-  box-shadow: 0 0 20rpx #ffd700, 0 0 40rpx rgba(255,215,0,0.5);
   z-index: 10;
+}
+
+.slot-line::before,
+.slot-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translateY(-50%);
+  border-top: 20rpx solid transparent;
+  border-bottom: 20rpx solid transparent;
+}
+
+.slot-line::before {
+  left: 0;
+  border-right: 30rpx solid #ffd700;
+  filter: drop-shadow(0 0 10rpx #ffd700);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.slot-line::after {
+  right: 0;
+  border-left: 30rpx solid #ffd700;
+  filter: drop-shadow(0 0 10rpx #ffd700);
+  transform: translateY(-50%) rotate(180deg);
 }
 
 .controls {
