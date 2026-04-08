@@ -59,15 +59,63 @@
   </view>
 
   <view class="info-section">
-    <view class="info-card">
-      <text class="info-icon">💳</text>
-      <text class="info-title">Métodos de pago</text>
-      <text class="info-desc">Tarjetas, PayPal, crypto</text>
+    <text class="section-title">MÉTODOS DE PAGO</text>
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-icon">💳</text>
+        <view class="info-text">
+          <text class="info-title">Tarjeta de crédito / débito</text>
+          <text class="info-desc">Visa, Mastercard, Amex</text>
+        </view>
+        <text class="info-tag">Disponible</text>
+      </view>
+     
+      <view class="info-item">
+        <text class="info-icon">₿</text>
+        <view class="info-text">
+          <text class="info-title">Criptomonedas</text>
+          <text class="info-desc">BTC, ETH, USDT</text>
+        </view>
+        <text class="info-tag">Disponible</text>
+      </view>
     </view>
-    <view class="info-card">
-      <text class="info-icon">🎁</text>
-      <text class="info-title">Bonos disponibles</text>
-      <text class="info-desc">Hasta 20% extra</text>
+  </view>
+
+  <view class="info-section">
+    <text class="section-title">BONOS DISPONIBLES</text>
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-icon">🎁</text>
+        <view class="info-text">
+          <text class="info-title">Bono de bienvenida</text>
+          <text class="info-desc">20% extra en tu primer depósito</text>
+        </view>
+        <text class="info-tag info-tag-green">+20%</text>
+      </view>
+      <view class="info-item">
+        <text class="info-icon">⭐</text>
+        <view class="info-text">
+          <text class="info-title">Bono de fin de semana</text>
+          <text class="info-desc">Sábados y domingos</text>
+        </view>
+        <text class="info-tag info-tag-green">+10%</text>
+      </view>
+      <view class="info-item">
+        <text class="info-icon">🔥</text>
+        <view class="info-text">
+          <text class="info-title">Bono por recarga frecuente</text>
+          <text class="info-desc">A partir del 3er depósito del mes</text>
+        </view>
+        <text class="info-tag info-tag-green">+15%</text>
+      </view>
+      <view class="info-item">
+        <text class="info-icon">👑</text>
+        <view class="info-text">
+          <text class="info-title">Bono VIP</text>
+          <text class="info-desc">Exclusivo para miembros con racha mayor 100</text>
+        </view>
+        <text class="info-tag info-tag-gold">+30%</text>
+      </view>
     </view>
   </view>
 

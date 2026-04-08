@@ -28,8 +28,8 @@
           <text class="game-icon">🧾</text>
         </view>
         <view class="game-info">
-          <text class="game-name">Rasca y Gana</text>
-          <text class="game-desc">Rascas, descubres, ganas</text>
+          <text class="game-name">Raspadito</text>
+          <text class="game-desc">¡Rascas, descubres y ganas!</text>
         </view>
         <view class="game-arrow">→</view>
       </view>
@@ -39,8 +39,8 @@
           <text class="game-icon">🎰</text>
         </view>
         <view class="game-info">
-          <text class="game-name">Ruleta de la Suerte</text>
-          <text class="game-desc">Gira y gana hasta 100x</text>
+          <text class="game-name">Gira y Gana</text>
+          <text class="game-desc">¡Tu fortuna te espera!</text>
         </view>
         <view class="game-arrow">→</view>
       </view>
@@ -51,7 +51,7 @@
         </view>
         <view class="game-info">
           <text class="game-name">Hi-Lo</text>
-          <text class="game-desc">¿Mayor o menor? Tú decides</text>
+          <text class="game-desc">¿Mayor o menor? Adivina</text>
         </view>
         <view class="game-arrow">→</view>
       </view>
@@ -62,7 +62,7 @@
         </view>
         <view class="game-info">
           <text class="game-name">Árbol Dorado</text>
-          <text class="game-desc">Cultiva y genera TP pasivamente</text>
+          <text class="game-desc">Cultiva y Cosecha</text>
         </view>
         <view class="game-arrow">→</view>
       </view>

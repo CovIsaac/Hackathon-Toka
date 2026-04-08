@@ -3,7 +3,7 @@ const SYMBOLS = [
   { text: '10', color: '#51aa5f', value: 10 },
   { text: '20', color: '#80c2dc', value: 20 },
   { text: '50', color: '#3388c6', value: 50 },
-  { text: '100', color: '#dd6860', value: 100 },
+  { text: '100', color: '#0f6b65', value: 100 },
   { text: '200', color: '#e37d6b', value: 200 },
   { text: '500', color: '#22345a', value: 500 },
   { text: '1000', color: '#c29706', value: 1000 }

@@ -84,19 +84,43 @@
 }
 .badge.best { background: #22C97B; }
 
-/* INFO */
-.info-section { padding: 0 28rpx; display: flex; gap: 20rpx; margin-bottom: 28rpx; }
-.info-card {
-  flex: 1;
+/* INFO SECTIONS - estilo historial de canjes */
+.info-section { padding: 0 28rpx; margin-bottom: 28rpx; }
+.info-list {
   background: #FFFFFF;
   border-radius: 20rpx;
-  padding: 24rpx;
-  text-align: center;
+  padding: 8rpx 20rpx;
   border: 1.5rpx solid #E6E6EB;
 }
-.info-icon { display: block; font-size: 40rpx; margin-bottom: 12rpx; }
-.info-title { display: block; font-size: 26rpx; font-weight: 600; color: #1A1A2E; margin-bottom: 6rpx; }
-.info-desc { display: block; font-size: 22rpx; color: #4A4A4A; }
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #E6E6EB;
+}
+.info-item:last-child { border-bottom: none; }
+.info-icon { font-size: 32rpx; flex-shrink: 0; }
+.info-text { flex: 1; }
+.info-title { display: block; font-size: 26rpx; font-weight: 600; color: #1A1A2E; margin-bottom: 4rpx; }
+.info-desc { display: block; font-size: 22rpx; color: #B8B8C2; }
+.info-tag {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #1736C8;
+  background: rgba(23, 54, 200, 0.08);
+  padding: 6rpx 14rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+}
+.info-tag-green {
+  color: #22C97B;
+  background: rgba(34, 201, 123, 0.1);
+}
+.info-tag-gold {
+  color: #F5A623;
+  background: rgba(245, 166, 35, 0.1);
+}
 
 /* NAVBAR */
 .navbar {
