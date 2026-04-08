@@ -93,6 +93,7 @@ page {
   text-align: center;
   border: 2rpx solid #3d3d5c;
   position: relative;
+  box-sizing: border-box;
 }
 
 .package-card:active {
@@ -137,6 +138,7 @@ page {
   font-weight: 600;
   padding: 6rpx 16rpx;
   border-radius: 20rpx;
+  white-space: nowrap;
 }
 
 .badge.best {

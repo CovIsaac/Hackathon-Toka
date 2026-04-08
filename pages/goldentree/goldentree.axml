@@ -12,15 +12,23 @@
 
   <!-- Event Banner -->
   <view class="event-banner" a:if="{{activeEvent}}" onTap="atenderEvento">
-    <view class="event-icon-wrap">
-      <text class="event-emoji">{{activeEvent.emoji}}</text>
+    <view class="event-main-row">
+      <view class="event-icon-wrap">
+        <text class="event-emoji">{{activeEvent.emoji}}</text>
+      </view>
+      <view class="event-info">
+        <text class="event-name">{{activeEvent.name}}</text>
+        <text class="event-hint">Toca para: {{activeEvent.action}}</text>
+      </view>
+      <view class="event-action-btn">
+        <text class="event-action-text">RESOLVER</text>
+      </view>
     </view>
-    <view class="event-info">
-      <text class="event-name">{{activeEvent.name}}</text>
-      <text class="event-hint">Toca para: {{activeEvent.action}}</text>
-    </view>
-    <view class="event-action-btn">
-      <text class="event-action-text">RESOLVER</text>
+    <view class="event-timer-row">
+      <view class="event-timer-bar-bg">
+        <view class="event-timer-bar-fill {{eventTimer <= 15 ? 'urgent' : ''}}" style="width: {{(eventTimer / 60) * 100}}%"></view>
+      </view>
+      <text class="event-timer-text {{eventTimer <= 15 ? 'urgent' : ''}}">{{eventTimer}}s</text>
     </view>
   </view>
 
@@ -46,7 +54,7 @@
       <!-- Generating indicator -->
       <view class="gen-indicator {{generating ? 'active' : 'paused'}}">
         <text class="gen-dot">●</text>
-        <text class="gen-text">{{generating ? '+' + stageRate + ' TP / 30s' : 'PAUSADO'}}</text>
+        <text class="gen-text">{{generating ? '+' + stageRate + ' TP / 30s' : (extraPauseSeconds > 0 ? 'PAUSA ' + extraPauseSeconds + 's' : 'PAUSADO')}}</text>
       </view>
     </view>
 
@@ -77,6 +85,10 @@
       <view class="bank-info">
         <text class="bank-label">TP Generados</text>
         <text class="bank-amount">{{bankedTP}} TP</text>
+        <view class="commission-info" a:if="{{canCobrar}}">
+          <text class="commission-net">Recibirás: {{netTP}} TP</text>
+          <text class="commission-fee">Comisión: {{commissionTP}} TP (15%)</text>
+        </view>
       </view>
       <view class="cobrar-btn {{canCobrar ? '' : 'disabled'}}" onTap="cobrar">
         <text class="cobrar-text">COBRAR</text>

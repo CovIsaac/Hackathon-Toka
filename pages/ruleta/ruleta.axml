@@ -23,9 +23,9 @@
         <view class="slot-overlay top"></view>
         <view class="slot-overlay bottom"></view>
         <view class="slot-line"></view>
-        <view class="win-popup {{showResult ? 'show' : ''}}" style="background: {{resultSymbol.color || '#000'}}">
-          <text class="win-text">{{prizeAmount > 0 ? '+' : ''}}{{prizeAmount}} TP</text>
-        </view>
+      </view>
+      <view class="win-popup {{showResult ? 'show' : ''}}" style="background: {{resultSymbol.color || '#000'}}">
+        <text class="win-text">{{prizeAmount > 0 ? '+' : ''}}{{prizeAmount}} TP</text>
       </view>
     </view>
   </view>

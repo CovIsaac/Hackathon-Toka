@@ -90,132 +90,91 @@ page {
   margin-top: 8rpx;
 }
 
-/* ── Scratch Grid ── */
-.scratch-grid {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 24rpx;
-  gap: 16rpx;
-  justify-content: center;
-}
-
-.scratch-cell {
-  width: 190rpx;
-  height: 190rpx;
-  border-radius: 16rpx;
-  overflow: hidden;
+/* ── Canvas Wrapper ── */
+.canvas-wrapper {
   position: relative;
+  width: 100%;
+  height: 400rpx;
+  margin: 0;
+  overflow: hidden;
 }
 
-/* Cover (unscratched) */
-.cell-cover {
+.scratch-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #4a4a6a 0%, #3d3d5c 50%, #4a4a6a 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2rpx solid #5d5d7c;
-  border-radius: 16rpx;
-  box-sizing: border-box;
 }
 
-.cell-cover-text {
-  font-size: 56rpx;
-  font-weight: 900;
-  color: #6d6d8c;
-  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.3);
-}
-
-/* Prize (scratched) */
-.cell-prize {
-  width: 100%;
-  height: 100%;
+.prize-display {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 16rpx;
-  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.cell-prize.has-prize {
-  background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
-  border: 2rpx solid #52b788;
-  box-shadow: inset 0 0 20rpx rgba(82,183,136,0.2);
-}
-
-.cell-prize.no-prize {
-  background: linear-gradient(135deg, #1a1a2e 0%, #252542 100%);
-  border: 2rpx solid #3d3d5c;
-}
-
-.cell-prize-value {
-  font-size: 48rpx;
+.prize-value {
+  font-size: 120rpx;
   font-weight: 900;
-  color: #fff;
+  color: #ffd700;
+  text-shadow: 0 0 30rpx rgba(255,215,0,0.8);
 }
 
-.cell-prize.no-prize .cell-prize-value {
-  font-size: 40rpx;
-  color: #555;
-}
-
-.cell-prize-label {
-  font-size: 20rpx;
+.prize-label {
+  font-size: 36rpx;
   font-weight: 700;
-  color: #52b788;
-  margin-top: 4rpx;
+  color: #ffd700;
+  margin-top: -10rpx;
 }
 
 /* ── Card Footer ── */
 .card-footer {
   padding: 20rpx 24rpx 24rpx;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 16rpx;
   border-top: 2rpx solid #3d3d5c;
 }
 
 .total-bar {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12rpx;
 }
 
 .total-label {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #aaa;
 }
 
 .total-value {
-  font-size: 32rpx;
+  font-size: 36rpx;
   font-weight: 800;
   color: #ffd700;
 }
 
-.scratches-left {
-  background: linear-gradient(135deg, #3d3d5c 0%, #2d2d44 100%);
-  border-radius: 12rpx;
-  padding: 10rpx 20rpx;
+.progress-bar {
+  width: 100%;
+  height: 12rpx;
+  background: #3d3d5c;
+  border-radius: 6rpx;
+  overflow: hidden;
 }
 
-.scratches-text {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #ffd700;
-  letter-spacing: 1rpx;
-}
-
-/* Cells the player didn't pick — auto-revealed after 3 scratches */
-.scratch-cell.missed .cell-prize {
-  opacity: 0.4;
-}
-
-.scratch-cell.missed .cell-cover {
-  background: linear-gradient(135deg, #2d2d44 0%, #252542 100%);
-  border-color: #3d3d5c;
-  opacity: 0.5;
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b 0%, #ffd700 100%);
+  border-radius: 6rpx;
+  transition: width 0.1s ease;
 }
 
 /* ── Controls ── */

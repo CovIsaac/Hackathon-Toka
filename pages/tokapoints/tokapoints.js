@@ -11,12 +11,12 @@ Page({
     const price = parseInt(e.target.dataset.price);
     const cost = parseFloat(e.target.dataset.cost);
     my.alert({
-      title: 'Comprar TokaPoints',
-      content: `¿Confirmar compra de ${price} TP por $${cost}?`,
+      title: 'Comprar TokaCoins',
+      content: `¿Confirmar compra de ${price} TC por $${cost}?`,
       buttonText: 'Confirmar',
       success: () => {
         this.setData({ balance: this.data.balance + price });
-        my.showToast({ content: `¡${price} TP agregados!`, type: 'success' });
+        my.showToast({ content: `¡${price} TC agregados!`, type: 'success' });
       }
     });
   },

@@ -14,34 +14,28 @@
     <view class="card-wrapper">
       <view class="card-header">
         <text class="card-title">🎟️ RASCA Y GANA</text>
-        <text class="card-subtitle">Elige 3 casillas — ¡elige bien!</text>
+        <text class="card-subtitle">¡Rascá para revelar tu premio!</text>
       </view>
 
-      <view class="scratch-grid">
-        <view 
-          class="scratch-cell {{item.scratched ? 'scratched' : ''}} {{finished && !item.scratched ? 'missed' : ''}}" 
-          a:for="{{cells}}" 
-          a:key="id"
-          data-id="{{item.id}}" 
-          onTap="scratchCell"
-        >
-          <view class="cell-cover" a:if="{{!item.scratched}}">
-            <text class="cell-cover-text">?</text>
-          </view>
-          <view class="cell-prize {{item.prize > 0 ? 'has-prize' : 'no-prize'}}" a:if="{{item.scratched}}">
-            <text class="cell-prize-value">{{item.prize > 0 ? item.prize : '✗'}}</text>
-            <text class="cell-prize-label" a:if="{{item.prize > 0}}">TP</text>
-          </view>
+      <view class="canvas-wrapper" onTouchStart="onTouchStart" onTouchMove="onTouchMove" onTouchEnd="onTouchEnd">
+        <canvas 
+          id="scratchCanvas" 
+          class="scratch-canvas"
+          onReady="onCanvasReady"
+        />
+        <view class="prize-display" a:if="{{showPrize}}">
+          <text class="prize-value">{{prize}}</text>
+          <text class="prize-label">TP</text>
         </view>
       </view>
 
       <view class="card-footer" a:if="{{hasTicket && !finished}}">
         <view class="total-bar">
-          <text class="total-label">Acumulado:</text>
-          <text class="total-value">{{totalPrize}} TP</text>
+          <text class="total-label">Tu premio:</text>
+          <text class="total-value">{{prize}} TP</text>
         </view>
-        <view class="scratches-left">
-          <text class="scratches-text">{{maxScratches - scratchedCount}} restantes</text>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{scratchedPercent}}%"></view>
         </view>
       </view>
     </view>

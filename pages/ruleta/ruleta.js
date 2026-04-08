@@ -67,7 +67,7 @@ Page({
           prizeAmount: prize
         });
         
-        // Let the 3000ms transition run fully before showing the result text
+        // Let the 5000ms transition run fully before showing the result text
         setTimeout(() => {
           this.setData({ showResult: true });
           
@@ -81,7 +81,7 @@ Page({
               // We intentionally do not reset reelOffset here so it stays put until the next spin
             });
           }, 1500);
-        }, 3000);
+        }, 5000);
       }, 50);
     });
   }

@@ -66,6 +66,7 @@ page {
 }
 
 .slot-container {
+  position: relative;
   width: 350rpx;
   height: 960rpx;
   display: flex;
@@ -99,7 +100,7 @@ page {
 }
 
 .reel.spinning {
-  transition: transform 3s cubic-bezier(0.05, 0.9, 0.1, 1);
+  transition: transform 5s cubic-bezier(0.05, 0.9, 0.1, 1);
 }
 
 .reel.blur {
@@ -358,34 +359,36 @@ page {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0);
-  width: 160rpx;
-  height: 100rpx;
-  border-radius: 16rpx;
+  width: 560rpx;
+  height: 160rpx;
+  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 20;
   opacity: 0;
   transition: all 0.3s ease;
-  box-shadow: 0 0 30rpx rgba(0,0,0,0.5);
+  box-shadow: 0 0 50rpx rgba(0,0,0,0.7), 0 0 80rpx rgba(255,215,0,0.3);
+  border: 4rpx solid rgba(255,255,255,0.2);
 }
 
 .win-popup.show {
   transform: translate(-50%, -50%) scale(1);
   opacity: 1;
-  animation: winPulse 0.5s ease infinite;
+  animation: winPulse 0.6s ease infinite;
 }
 
 .win-text {
-  font-size: 40rpx;
+  font-size: 72rpx;
   font-weight: 900;
   color: #fff;
-  text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.5);
+  text-shadow: 0 2rpx 12rpx rgba(0,0,0,0.6);
+  white-space: nowrap;
 }
 
 @keyframes winPulse {
   0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  50% { transform: translate(-50%, -50%) scale(1.1); }
+  50% { transform: translate(-50%, -50%) scale(1.08); }
 }
 
 .spin-overlay {

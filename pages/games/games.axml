@@ -98,7 +98,7 @@
     </view>
     <view class="nav-item" onTap="navigateTo" data-page="tokapoints">
       <text class="nav-icon">💰</text>
-      <text class="nav-text">TokaPoints</text>
+      <text class="nav-text">TokaCoins</text>
     </view>
     <view class="nav-item" onTap="navigateTo" data-page="premios">
       <text class="nav-icon">🎁</text>

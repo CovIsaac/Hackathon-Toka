@@ -58,11 +58,11 @@ page {
 .event-banner {
   background: linear-gradient(135deg, #b71c1c 0%, #880e0e 100%);
   border-radius: 16rpx;
-  padding: 20rpx 24rpx;
+  padding: 20rpx 24rpx 16rpx;
   margin-bottom: 24rpx;
   display: flex;
-  align-items: center;
-  gap: 16rpx;
+  flex-direction: column;
+  gap: 14rpx;
   border: 2rpx solid #ef5350;
   box-shadow: 0 0 20rpx rgba(239,83,80,0.3);
   animation: bannerPulse 2s ease-in-out infinite;
@@ -73,6 +73,12 @@ page {
   50% { box-shadow: 0 0 40rpx rgba(239,83,80,0.6); }
 }
 
+.event-main-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
 .event-icon-wrap {
   width: 70rpx;
   height: 70rpx;
@@ -81,6 +87,7 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .event-emoji { font-size: 36rpx; }
@@ -105,6 +112,7 @@ page {
   background: #fff;
   border-radius: 12rpx;
   padding: 12rpx 20rpx;
+  flex-shrink: 0;
 }
 
 .event-action-text {
@@ -112,6 +120,51 @@ page {
   font-weight: 800;
   color: #b71c1c;
   letter-spacing: 2rpx;
+}
+
+/* ── Event Timer Bar ── */
+.event-timer-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.event-timer-bar-bg {
+  flex: 1;
+  height: 10rpx;
+  background: rgba(0,0,0,0.3);
+  border-radius: 5rpx;
+  overflow: hidden;
+}
+
+.event-timer-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #66bb6a, #ffee58);
+  border-radius: 5rpx;
+  transition: width 1s linear, background 0.5s ease;
+}
+
+.event-timer-bar-fill.urgent {
+  background: linear-gradient(90deg, #ef5350, #ff8a65);
+  animation: urgentFlash 0.5s ease-in-out infinite;
+}
+
+@keyframes urgentFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.event-timer-text {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: rgba(255,255,255,0.8);
+  min-width: 50rpx;
+  text-align: right;
+}
+
+.event-timer-text.urgent {
+  color: #ff8a65;
+  animation: urgentFlash 0.5s ease-in-out infinite;
 }
 
 /* ── Tree Area ── */
@@ -495,6 +548,27 @@ page {
   font-weight: 900;
   color: #ffd700;
   text-shadow: 0 0 12rpx rgba(255,215,0,0.3);
+}
+
+/* ── Commission Info ── */
+.commission-info {
+  margin-top: 8rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.commission-net {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #66bb6a;
+}
+
+.commission-fee {
+  display: block;
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.45);
 }
 
 .cobrar-btn {

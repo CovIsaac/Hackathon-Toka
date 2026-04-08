@@ -1,4 +1,4 @@
-const MAX_SCRATCHES = 3;
+const MAX_SCRATCH_PERCENT = 70;
 
 Page({
   data: {
@@ -8,41 +8,79 @@ Page({
     canBuy: true,
     showResult: false,
     resultProfit: 0,
-    cells: [],
-    scratchedCount: 0,
-    maxScratches: MAX_SCRATCHES,
-    totalPrize: 0,
-    finished: false
+    prize: 0,
+    showPrize: false,
+    finished: false,
+    scratchedPercent: 0,
+    scratchStarted: false,
+    isScratching: false
+  },
+  ctx: null,
+  canvasWidth: 600,
+  canvasHeight: 300,
+  touchStartX: 0,
+  touchStartY: 0,
+  hasStartedScratching: false,
+  onCanvasReady(e) {
+    const query = my.createSelectorQuery();
+    query.select('#scratchCanvas')
+      .node()
+      .exec((res) => {
+        const canvas = res[0].node;
+        this.ctx = canvas.getContext('2d');
+        const dpr = my.getSystemInfoSync().pixelRatio || 2;
+        canvas.width = this.canvasWidth * dpr;
+        canvas.height = this.canvasHeight * dpr;
+        this.ctx.scale(dpr, dpr);
+      });
   },
   goBack() {
     my.navigateBack();
   },
-  generateCard() {
-    // Prize pool — total = 25 TP across 9 cells
-    // Expected value of 3 picks = (25/9)*3 = 8.33 TP < 10 TP cost
-    // House edge ~17% — sustainable for business
-    const prizes = [
-      0, 0, 0, 0, 0,
-      2, 3, 5, 15
-    ];
-    // Shuffle
-    for (let i = prizes.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const temp = prizes[i];
-      prizes[i] = prizes[j];
-      prizes[j] = temp;
+  generatePrize() {
+    const prizes = [0, 0, 0, 0, 0, 2, 3, 5, 15];
+    const index = Math.floor(Math.random() * prizes.length);
+    return prizes[index];
+  },
+  drawCover() {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const dpr = my.getSystemInfoSync().pixelRatio || 2;
+    
+    ctx.fillStyle = '#5a5a7a';
+    ctx.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
+    
+    ctx.strokeStyle = '#6d6d8c';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 20; i++) {
+      const x = Math.random() * this.canvasWidth;
+      const y = Math.random() * this.canvasHeight;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 30, y + 30);
+      ctx.stroke();
     }
-    const cells = prizes.map((prize, index) => ({
-      id: index,
-      prize: prize,
-      scratched: false
-    }));
-    return cells;
+    
+    ctx.fillStyle = '#8888a0';
+    ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ARRASÁ PARA RASCAR', this.canvasWidth / 2, this.canvasHeight / 2);
+  },
+  initCanvas() {
+    if (!this.ctx) return;
+    const dpr = my.getSystemInfoSync().pixelRatio || 2;
+    const canvas = document ? document.getElementById('scratchCanvas') : null;
+    if (canvas) {
+      canvas.width = this.canvasWidth * dpr;
+      canvas.height = this.canvasHeight * dpr;
+    }
+    this.ctx.scale(dpr, dpr);
+    this.drawCover();
   },
   buyTicket() {
     if (this.data.cost > this.data.balance || this.data.hasTicket) return;
     
-    const cells = this.generateCard();
+    const prize = this.generatePrize();
     
     this.setData({
       balance: this.data.balance - this.data.cost,
@@ -50,54 +88,106 @@ Page({
       canBuy: false,
       showResult: false,
       resultProfit: 0,
-      cells: cells,
-      scratchedCount: 0,
-      totalPrize: 0,
-      finished: false
+      prize: prize,
+      showPrize: false,
+      finished: false,
+      scratchedPercent: 0,
+      scratchStarted: false,
+      isScratching: false
     });
+    
+    setTimeout(() => {
+      this.initCanvas();
+    }, 100);
   },
-  scratchCell(e) {
+  onTouchStart(e) {
     if (!this.data.hasTicket || this.data.finished) return;
     
-    const cellId = parseInt(e.currentTarget.dataset.id);
-    const cells = this.data.cells;
+    this.touchStartX = e.touches[0].pageX;
+    this.touchStartY = e.touches[0].pageY;
+    this.setData({ isScratching: true });
     
-    if (cells[cellId].scratched) return;
+    this.scratchAt(e.touches[0].pageX, e.touches[0].pageY);
+  },
+  onTouchMove(e) {
+    if (!this.data.hasTicket || this.data.finished || !this.data.isScratching) return;
     
-    cells[cellId].scratched = true;
-    const newCount = this.data.scratchedCount + 1;
-    const newTotal = this.data.totalPrize + cells[cellId].prize;
+    this.scratchAt(e.touches[0].pageX, e.touches[0].pageY);
+  },
+  onTouchEnd(e) {
+    if (!this.data.hasTicket || this.data.finished) return;
     
-    this.setData({
-      cells: cells,
-      scratchedCount: newCount,
-      totalPrize: newTotal
-    });
+    this.setData({ isScratching: false });
+    this.checkScratchProgress();
+  },
+  scratchAt(x, y) {
+    if (!this.ctx) return;
     
-    // Used all 3 scratches — reveal remaining cells and show result
-    if (newCount >= MAX_SCRATCHES) {
-      this.setData({ finished: true });
-      
-      // Brief pause, then reveal all remaining cells
-      setTimeout(() => {
-        const revealedCells = this.data.cells.map(cell => ({
-          ...cell,
-          scratched: true
-        }));
-        this.setData({ cells: revealedCells });
-      }, 400);
-      
-      // Show final result
-      setTimeout(() => {
-        const profit = newTotal - this.data.cost;
-        this.setData({
-          balance: this.data.balance + newTotal,
-          hasTicket: false,
-          canBuy: true,
-          showResult: true,
-          resultProfit: profit
-        });
-      }, 1200);
+    const query = my.createSelectorQuery();
+    query.select('#scratchCanvas')
+      .boundingClientRect()
+      .exec((res) => {
+        if (!res[0]) return;
+        
+        const rect = res[0];
+        const canvasX = x - rect.left;
+        const canvasY = y - rect.top;
+        
+        const ctx = this.ctx;
+        ctx.globalCompositeOperation = 'destination-out';
+        
+        ctx.beginPath();
+        ctx.arc(canvasX, canvasY, 25, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.globalCompositeOperation = 'source-over';
+        
+        if (!this.hasStartedScratching) {
+          this.hasStartedScratching = true;
+          this.setData({ scratchStarted: true, showPrize: true });
+        }
+      });
+  },
+  checkScratchProgress() {
+    if (!this.ctx) return;
+    
+    const dpr = my.getSystemInfoSync().pixelRatio || 2;
+    const imageData = this.ctx.getImageData(0, 0, this.canvasWidth * dpr, this.canvasHeight * dpr);
+    const data = imageData.data;
+    
+    let transparentPixels = 0;
+    const totalPixels = data.length / 4;
+    const sampleRate = 4;
+    
+    for (let i = 3; i < data.length; i += 4 * sampleRate) {
+      if (data[i] === 0) {
+        transparentPixels++;
+      }
     }
+    
+    const sampledTotal = totalPixels / sampleRate;
+    const percent = Math.round((transparentPixels / sampledTotal) * 100);
+    
+    this.setData({ scratchedPercent: percent });
+    
+    if (percent >= MAX_SCRATCH_PERCENT) {
+      this.finishScratching();
+    }
+  },
+  finishScratching() {
+    if (this.data.finished) return;
+    
+    this.setData({ finished: true });
+    
+    setTimeout(() => {
+      const profit = this.data.prize - this.data.cost;
+      this.setData({
+        balance: this.data.balance + this.data.prize,
+        hasTicket: false,
+        canBuy: true,
+        showResult: true,
+        resultProfit: profit
+      });
+    }, 500);
   }
 });

@@ -12,43 +12,23 @@
 
   <view class="game-board">
     <view class="plinko-container">
-      <view class="ball {{showCoin ? 'visible' : ''}}" style="top: {{coinTop}}rpx; left: {{coinLeft}}rpx;"></view>
+      <!-- Ball -->
+      <view class="ball {{showCoin ? 'visible' : ''}} {{ballBouncing ? 'bouncing' : ''}}"
+            style="top: {{coinTop}}rpx; left: {{coinLeft}}rpx;"></view>
+
+      <!-- Pegs — dynamic so we can apply .hit per peg -->
       <view class="plinko-pyramid">
-        <view class="plinko-row">
-          <view class="peg"></view>
-        </view>
-        <view class="plinko-row">
-          <view class="peg"></view>
-          <view class="peg"></view>
-        </view>
-        <view class="plinko-row">
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-        </view>
-        <view class="plinko-row">
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-        </view>
-        <view class="plinko-row">
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-        </view>
-        <view class="plinko-row">
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
-          <view class="peg"></view>
+        <view class="plinko-row" a:for="{{pegs}}" a:for-item="row" a:for-index="rowIdx">
+          <view
+            class="peg {{item.hit ? 'hit' : ''}}"
+            a:for="{{row}}"
+            a:for-item="item"
+            a:for-index="colIdx"
+          ></view>
         </view>
       </view>
 
+      <!-- Prize slots -->
       <view class="slots-row">
         <view class="slot gold"><text class="slot-multi">10x</text></view>
         <view class="slot blue"><text class="slot-multi">3x</text></view>
