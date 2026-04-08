@@ -10,11 +10,11 @@ Page({
     console.info(`Page onLoad with query: ${JSON.stringify(query)}`);
   },
   goToGame(e) {
-    const game = e.target.dataset.game;
+    const game = e.currentTarget.dataset.game;
     my.navigateTo({ url: `/pages/${game}/${game}` });
   },
   navigateTo(e) {
-    const page = e.target.dataset.page;
+    const page = e.currentTarget.dataset.page;
     my.navigateTo({ url: `/pages/${page}/${page}` });
   }
 });

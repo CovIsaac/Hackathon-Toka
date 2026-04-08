@@ -8,8 +8,8 @@ Page({
     console.info(`Page onLoad with query: ${JSON.stringify(query)}`);
   },
   selectPackage(e) {
-    const price = parseInt(e.target.dataset.price);
-    const cost = parseFloat(e.target.dataset.cost);
+    const price = parseInt(e.currentTarget.dataset.price);
+    const cost = parseFloat(e.currentTarget.dataset.cost);
     my.alert({
       title: 'Comprar TokaCoins',
       content: `¿Confirmar compra de ${price} TC por $${cost}?`,
@@ -21,7 +21,7 @@ Page({
     });
   },
   navigateTo(e) {
-    const page = e.target.dataset.page;
+    const page = e.currentTarget.dataset.page;
     my.navigateTo({ url: `/pages/${page}/${page}` });
   }
 });
