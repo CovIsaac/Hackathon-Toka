@@ -10,7 +10,7 @@
   </view>
 
   <view class="points-display">
-    <text class="points-label">Tus TokaPoints</text>
+    <text class="points-label">Tus TokaCoins</text>
     <text class="points-value">{{balance}} TP</text>
   </view>
 
@@ -78,7 +78,7 @@
     </view>
     <view class="nav-item" onTap="navigateTo" data-page="tokapoints">
       <text class="nav-icon">💰</text>
-      <text class="nav-text">TokaPoints</text>
+      <text class="nav-text">TokaCoins</text>
     </view>
     <view class="nav-item active" onTap="navigateTo" data-page="premios">
       <text class="nav-icon">🎁</text>

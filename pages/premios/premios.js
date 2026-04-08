@@ -7,7 +7,7 @@ Page({
     console.info(`Page onLoad with query: ${JSON.stringify(query)}`);
   },
   redeem(e) {
-    const cost = parseInt(e.target.dataset.cost);
+    const cost = parseInt(e.currentTarget.dataset.cost);
     if (this.data.balance < cost) {
       my.alert({
         title: 'Saldo insuficiente',
@@ -27,7 +27,7 @@ Page({
     });
   },
   navigateTo(e) {
-    const page = e.target.dataset.page;
+    const page = e.currentTarget.dataset.page;
     my.navigateTo({ url: `/pages/${page}/${page}` });
   }
 });

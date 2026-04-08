@@ -18,6 +18,19 @@ const BOARD = {
   totalRows: 6
 };
 
+// Build the initial pegs array: row r has (r+1) pegs
+function buildPegs() {
+  const pegs = [];
+  for (let r = 0; r < BOARD.totalRows; r++) {
+    const row = [];
+    for (let c = 0; c <= r; c++) {
+      row.push({ hit: false });
+    }
+    pegs.push(row);
+  }
+  return pegs;
+}
+
 Page({
   data: {
     balance: 500,
@@ -27,23 +40,41 @@ Page({
     coinTop: BOARD.startY,
     coinLeft: BOARD.centerX,
     showCoin: false,
+    ballBouncing: false,
     history: [],
-    multipliers: [10, 3, 1, 0.5, 1, 3, 10]
+    multipliers: [10, 3, 1, 0.5, 1, 3, 10],
+    pegs: buildPegs()
   },
+
   goBack() {
     my.navigateBack();
   },
+
+  // Light up the peg at [row][col] briefly
+  _triggerPegHit(row, col) {
+    const pegs = this.data.pegs;
+    pegs[row][col] = { hit: true };
+    this.setData({ pegs, ballBouncing: true });
+
+    setTimeout(() => {
+      const pegs2 = this.data.pegs;
+      pegs2[row][col] = { hit: false };
+      this.setData({ pegs: pegs2, ballBouncing: false });
+    }, 280);
+  },
+
   playGame() {
     if (this.data.isPlaying || this.data.bet > this.data.balance) return;
-    
-    // 1. Hide the ball instantly (no animation)
-    this.setData({ 
+
+    // 1. Hide the ball instantly and reset pegs
+    this.setData({
       balance: this.data.balance - this.data.bet,
-      isPlaying: true, 
+      isPlaying: true,
       canPlay: false,
-      showCoin: false
+      showCoin: false,
+      pegs: buildPegs()
     });
-    
+
     // 2. Teleport to top while hidden, then reveal after a tick
     setTimeout(() => {
       this.setData({ coinTop: BOARD.startY, coinLeft: BOARD.centerX });
@@ -51,13 +82,18 @@ Page({
         this.setData({ showCoin: true });
       }, 50);
     }, 50);
-    
+
     let currentStep = 0;
     let currentLeft = BOARD.centerX;
     let rightDrops = 0;
-    
+
     const dropStep = () => {
       if (currentStep < BOARD.totalRows) {
+        // ── Trigger peg hit for the peg we're about to hit ──
+        const hitCol = rightDrops; // column = number of right drops so far
+        this._triggerPegHit(currentStep, hitCol);
+
+        // ── Random bounce decision ──
         const goRight = Math.random() > 0.5;
         if (goRight) {
           rightDrops++;
@@ -65,26 +101,25 @@ Page({
         } else {
           currentLeft -= BOARD.bounceX;
         }
-        
+
         const currentTop = BOARD.rowStartY + (currentStep * BOARD.rowSpacing);
         this.setData({ coinTop: currentTop, coinLeft: currentLeft });
         currentStep++;
-        
-        // Vary the delay between 500-700ms so it feels soft and organic
-        const nextDelay = 500 + Math.floor(Math.random() * 200);
+
+        const nextDelay = 480 + Math.floor(Math.random() * 160);
         setTimeout(dropStep, nextDelay);
       } else {
         // Final drop into the slot
         this.setData({ coinTop: BOARD.slotsY });
-        
+
         setTimeout(() => {
           const slotIndex = rightDrops;
           const multiplier = this.data.multipliers[slotIndex];
           const winnings = Math.floor(this.data.bet * multiplier);
           const profit = winnings - this.data.bet;
-          
+
           const newHistory = [{ profit }, ...this.data.history].slice(0, 5);
-          
+
           this.setData({
             balance: this.data.balance + winnings,
             isPlaying: false,
@@ -95,7 +130,7 @@ Page({
         }, 500);
       }
     };
-    
+
     // Start the first drop after the ball has appeared at the top
     setTimeout(dropStep, 400);
   }

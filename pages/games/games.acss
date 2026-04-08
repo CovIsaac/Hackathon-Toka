@@ -1,211 +1,105 @@
-page {
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+﻿page {
+  background: #F5F6FA;
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
 }
+.container { padding-bottom: 120rpx; }
 
-.container {
-  padding: 30rpx;
-  padding-bottom: 140rpx;
-}
-
+/* HEADER */
 .header {
+  background-color: #1736C8;
+  border-bottom-left-radius: 48rpx;
+  border-bottom-right-radius: 48rpx;
+  padding: 56rpx 32rpx 60rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 40rpx;
+  margin-bottom: 32rpx;
 }
-
-.title-row {
-  display: flex;
-  align-items: center;
-}
-
-.title {
-  font-size: 48rpx;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 0 20rpx rgba(255,215,0,0.5);
-}
-
+.title-row { display: flex; align-items: center; }
+.title { font-size: 44rpx; font-weight: 700; color: #FFFFFF; }
 .balance {
-  background: linear-gradient(135deg, #2d2d44 0%, #1a1a2e 100%);
-  border-radius: 30rpx;
-  padding: 16rpx 28rpx;
+  background: rgba(255,255,255,0.18);
+  border-radius: 32rpx;
+  padding: 14rpx 22rpx;
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  border: 2rpx solid #3d3d5c;
+  gap: 10rpx;
+  border: 1.5rpx solid rgba(255,255,255,0.3);
 }
+.coin-icon { font-size: 30rpx; }
+.balance-amount { font-size: 28rpx; font-weight: 700; color: #FFFFFF; }
 
-.coin-icon {
-  font-size: 36rpx;
-}
-
-.balance-amount {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #ffd700;
-}
-
-.games-section {
-  margin-bottom: 40rpx;
-}
-
+/* GAMES LIST */
+.games-section { padding: 0 28rpx; margin-bottom: 32rpx; }
 .section-title {
   display: block;
-  font-size: 24rpx;
-  color: #aaa;
-  letter-spacing: 4rpx;
-  margin-bottom: 24rpx;
+  font-size: 22rpx;
+  color: #B8B8C2;
+  letter-spacing: 2rpx;
+  margin-bottom: 20rpx;
   text-transform: uppercase;
+  font-weight: 600;
 }
-
-.games-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20rpx;
-}
-
+.games-list { display: flex; flex-direction: column; gap: 16rpx; }
 .game-card {
-  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  background: #FFFFFF;
   border-radius: 20rpx;
   padding: 24rpx;
   display: flex;
   align-items: center;
-  border: 2rpx solid #3d3d5c;
-  transition: all 0.3s ease;
+  border: 1.5rpx solid #E6E6EB;
 }
-
-.game-card:active {
-  transform: scale(0.98);
-  border-color: #667eea;
-}
-
+.game-card:active { background: #F5F6FA; }
 .game-icon-wrapper {
-  width: 90rpx;
-  height: 90rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: 24rpx;
 }
+.game-icon-wrapper.plinko    { background: rgba(23,54,200,0.10); }
+.game-icon-wrapper.rasca     { background: rgba(34,201,123,0.12); }
+.game-icon-wrapper.ruleta    { background: rgba(217,106,124,0.12); }
+.game-icon-wrapper.hilo      { background: rgba(79,107,235,0.10); }
+.game-icon-wrapper.goldentree{ background: rgba(251,188,5,0.12); }
+.game-icon { font-size: 44rpx; }
+.game-info { flex: 1; }
+.game-name { display: block; font-size: 30rpx; font-weight: 700; color: #1A1A2E; margin-bottom: 6rpx; }
+.game-desc { display: block; font-size: 24rpx; color: #4A4A4A; }
+.game-arrow { font-size: 28rpx; color: #1736C8; font-weight: 700; }
 
-.game-icon-wrapper.plinko {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.game-icon-wrapper.rasca {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-}
-
-.game-icon-wrapper.ruleta {
-  background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
-}
-
-.game-icon {
-  font-size: 44rpx;
-}
-
-.game-info {
-  flex: 1;
-}
-
-.game-name {
-  display: block;
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 6rpx;
-}
-
-.game-desc {
-  display: block;
-  font-size: 24rpx;
-  color: #aaa;
-}
-
-.game-arrow {
-  font-size: 32rpx;
-  color: #667eea;
-  font-weight: 700;
-}
-
-.stats-summary {
-  display: flex;
-  gap: 20rpx;
-}
-
+/* STATS */
+.stats-summary { padding: 0 28rpx; display: flex; gap: 16rpx; margin-bottom: 32rpx; }
 .stat-box {
   flex: 1;
-  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
-  border-radius: 16rpx;
-  padding: 24rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx 16rpx;
   text-align: center;
-  border: 2rpx solid #3d3d5c;
+  border: 1.5rpx solid #E6E6EB;
 }
+.stat-box.win { border-color: #22C97B; }
+.stat-icon { display: block; font-size: 32rpx; margin-bottom: 8rpx; }
+.stat-value { display: block; font-size: 30rpx; font-weight: 700; color: #1A1A2E; }
+.stat-box.win .stat-value { color: #22C97B; }
+.stat-label { display: block; font-size: 20rpx; color: #B8B8C2; margin-top: 6rpx; }
 
-.stat-box.win {
-  border-color: #10b981;
-}
-
-.stat-icon {
-  display: block;
-  font-size: 36rpx;
-  margin-bottom: 8rpx;
-}
-
-.stat-value {
-  display: block;
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #fff;
-}
-
-.stat-box.win .stat-value {
-  color: #10b981;
-}
-
-.stat-label {
-  display: block;
-  font-size: 20rpx;
-  color: #aaa;
-  margin-top: 6rpx;
-}
-
+/* NAVBAR */
 .navbar {
-  background: linear-gradient(135deg, #252542 0%, #1e1e38 100%);
+  background: #FFFFFF;
   display: flex;
   justify-content: space-around;
-  padding: 24rpx 0;
+  padding: 20rpx 0 24rpx;
   border-radius: 24rpx 24rpx 0 0;
-  box-shadow: 0 -4rpx 20rpx rgba(0,0,0,0.3);
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  border-top: 2rpx solid #3d3d5c;
+  bottom: 0; left: 0; right: 0;
+  border-top: 1.5rpx solid #E6E6EB;
 }
-
-.nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10rpx 30rpx;
-}
-
-.nav-item.active .nav-text {
-  color: #667eea;
-  font-weight: 700;
-}
-
-.nav-icon {
-  font-size: 44rpx;
-  margin-bottom: 6rpx;
-}
-
-.nav-text {
-  font-size: 22rpx;
-  color: #aaa;
-}
+.nav-item { display: flex; flex-direction: column; align-items: center; padding: 8rpx 28rpx; }
+.nav-item.active .nav-text { color: #1736C8; font-weight: 700; }
+.nav-icon { font-size: 40rpx; margin-bottom: 6rpx; opacity: 0.5; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-text { font-size: 22rpx; color: #B8B8C2; }
