@@ -12,17 +12,19 @@
 
   <view class="game-board">
     <view class="slot-container">
-      <view class="slot-machine">
-        <view class="reel-wrapper">
-          <view class="reel {{spinning ? 'spinning' : ''}}" style="transform: translateY({{reelOffset}}rpx)">
-            <view class="reel-symbol" a:for="{{reelSymbols}}" a:key="index" style="background: {{item.color}};">
-              <text class="sym-text">{{item.text}}</text>
+      <view class="slot-border">
+        <view class="slot-machine">
+          <view class="reel-wrapper">
+            <view class="reel {{spinning ? 'spinning' : ''}}" style="transform: translateY({{reelOffset}}rpx)">
+              <view class="reel-symbol" a:for="{{reelSymbols}}" a:key="index" style="background: {{item.color}};">
+                <text class="sym-text">{{item.text}}</text>
+              </view>
             </view>
           </view>
+          <view class="slot-overlay top"></view>
+          <view class="slot-overlay bottom"></view>
+          <view class="slot-line"></view>
         </view>
-        <view class="slot-overlay top"></view>
-        <view class="slot-overlay bottom"></view>
-        <view class="slot-line"></view>
       </view>
       <view class="win-popup {{showResult ? 'show' : ''}}" style="background: {{resultSymbol.color || '#000'}}">
         <text class="win-text">{{prizeAmount > 0 ? '+' : ''}}{{prizeAmount}} TP</text>
@@ -41,4 +43,4 @@
       </view>
     </view>
   </view>
-</view>
+</view>                                                                                                                                                                                                              

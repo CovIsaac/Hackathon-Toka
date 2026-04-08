@@ -50,7 +50,7 @@ Page({
       setTimeout(() => {
         const winIndex = Math.floor(Math.random() * SYMBOLS.length);
         const winSymbol = SYMBOLS[winIndex];
-        const symbolHeight = 320;
+        const symbolHeight = 240;
         
         // Pick element further down to ensure a long spin (set 3: indices 24-31)
         const winPosition = 24 + winIndex;
