@@ -1,5 +1,5 @@
 const SYMBOLS = [
-  { text: '0', color: '#131313', value: 0 },
+  { text: '2', color: '##131313', value: 2 },
   { text: '10', color: '#51aa5f', value: 10 },
   { text: '20', color: '#80c2dc', value: 20 },
   { text: '50', color: '#3388c6', value: 50 },
@@ -37,40 +37,40 @@ Page({
   },
   spinWheel() {
     if (this.data.spinning || this.data.bet > this.data.balance) return;
-    
+
     // Deduct bet immediately and reset reel directly to 0 (no animation)
-    this.setData({ 
+    this.setData({
       balance: this.data.balance - this.data.bet,
-      spinning: false, 
-      canSpin: false, 
-      reelOffset: 0, 
-      showResult: false 
+      spinning: false,
+      canSpin: false,
+      reelOffset: 0,
+      showResult: false
     }, () => {
       // Use short delay to wait for reelOffset=0 to render before reapplying transition
       setTimeout(() => {
         const winIndex = Math.floor(Math.random() * SYMBOLS.length);
         const winSymbol = SYMBOLS[winIndex];
         const symbolHeight = 240;
-        
+
         // Pick element further down to ensure a long spin (set 3: indices 24-31)
         const winPosition = 24 + winIndex;
         // The container displays 3 items. If we offset so winPosition - 1 is at top (translating by -(winPosition - 1) * height),
         // the winPosition item will be in the middle spanning [120, 240], exactly centered at 180.
-        const targetOffset = -(winPosition-1 ) * symbolHeight;
-        
+        const targetOffset = -(winPosition - 1) * symbolHeight;
+
         const prize = winSymbol.value;
-        
-        this.setData({ 
+
+        this.setData({
           spinning: true,
           reelOffset: targetOffset,
           resultSymbol: winSymbol,
           prizeAmount: prize
         });
-        
+
         // Let the 5000ms transition run fully before showing the result text
         setTimeout(() => {
           this.setData({ showResult: true });
-          
+
           // Display the result for 1.5 seconds, then allow spinning again.
           setTimeout(() => {
             this.setData({
