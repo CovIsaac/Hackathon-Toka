@@ -44,13 +44,18 @@ Page({
     coinLeft: BOARD.centerX,
     showCoin: false,
     ballBouncing: false,
+    ballTransitionMs: 260,
+    ballEasing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
     history: [],
+    activeSlotIndex: -1,
     slotViews: SLOT_MULTIPLIERS.map((value, index) => ({
       label: formatMultiplier(value),
       className: SLOT_CLASSES[index],
     })),
     pegs: buildPegs(),
   },
+
+  _animationTimers: [],
 
   onLoad() {
     this.bootstrap();
@@ -60,6 +65,10 @@ Page({
     if (this.data.userId) {
       this.loadBalance();
     }
+  },
+
+  onHide() {
+    this._clearAnimationTimers();
   },
 
   async bootstrap() {
@@ -170,11 +179,19 @@ Page({
   },
 
   _unlockPlay() {
-    this.setData({ isPlaying: false, canPlay: true, showCoin: false, ballBouncing: false });
+    this._clearAnimationTimers();
+    this.setData({
+      isPlaying: false,
+      canPlay: true,
+      showCoin: false,
+      ballBouncing: false,
+      activeSlotIndex: -1,
+    });
     my.hideLoading();
   },
 
   _finishRun(serverPrize, serverBalance) {
+    this._clearAnimationTimers();
     const profit = serverPrize - this.data.bet;
     const newHistory = [{ profit }, ...this.data.history].slice(0, 5);
 
@@ -184,9 +201,46 @@ Page({
       canPlay: true,
       showCoin: false,
       ballBouncing: false,
+      activeSlotIndex: -1,
       history: newHistory,
       pegs: buildPegs(),
     });
+  },
+
+  _queueTimer(callback, delayMs) {
+    const timer = setTimeout(() => {
+      this._animationTimers = this._animationTimers.filter((item) => item !== timer);
+      callback();
+    }, delayMs);
+
+    this._animationTimers.push(timer);
+    return timer;
+  },
+
+  _clearAnimationTimers() {
+    this._animationTimers.forEach((timer) => clearTimeout(timer));
+    this._animationTimers = [];
+  },
+
+  _movementEasingForEvent(eventName) {
+    switch (eventName) {
+      case 'hit':
+        return 'cubic-bezier(0.22, 1, 0.36, 1)';
+      case 'slot':
+        return 'cubic-bezier(0.18, 0.84, 0.32, 1)';
+      default:
+        return 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    }
+  },
+
+  _activateSlot(slotIndex, holdMs = 520) {
+    const safeIndex = this._coerceSlotIndex(slotIndex, {});
+    this.setData({ activeSlotIndex: safeIndex });
+    this._queueTimer(() => {
+      if (this.data.activeSlotIndex === safeIndex) {
+        this.setData({ activeSlotIndex: -1 });
+      }
+    }, holdMs);
   },
 
   async playGame() {
@@ -247,26 +301,38 @@ Page({
     const board = this._getSourceBoard(spline);
     const startPoint = this._getStartPoint(spline);
     let stepIndex = 0;
+    this._clearAnimationTimers();
 
-    this.setData({ coinTop: startPoint.y, coinLeft: startPoint.x, showCoin: true });
+    this.setData({
+      coinTop: startPoint.y,
+      coinLeft: startPoint.x,
+      showCoin: true,
+      ballTransitionMs: 240,
+      ballEasing: this._movementEasingForEvent('move'),
+    });
 
     const animateStep = () => {
       if (stepIndex >= positions.length) {
         const slotCol = this._coerceSlotIndex(finalSlot, spline);
+        this._activateSlot(slotCol, 640);
 
         this.setData({
           coinTop: this._getSlotY(spline),
           coinLeft: this._getSlotCenterX(slotCol, spline),
+          ballTransitionMs: 260,
+          ballEasing: this._movementEasingForEvent('slot'),
         });
 
-        setTimeout(() => this._finishRun(serverPrize, serverBalance), 380);
+        this._queueTimer(() => this._finishRun(serverPrize, serverBalance), 420);
         return;
       }
 
       const hitCol = this._coerceSlotIndex(positions[stepIndex], spline);
       if (stepIndex > 0) {
         const rowIndex = stepIndex - 1;
-        this._triggerPegHit(rowIndex, this._slotIndexToPegCol(hitCol, rowIndex, spline));
+        this._queueTimer(() => {
+          this._triggerPegHit(rowIndex, this._slotIndexToPegCol(hitCol, rowIndex, spline));
+        }, 210);
       }
 
       const sourceRowY = board.rowStartY + (stepIndex * board.rowSpacing);
@@ -274,13 +340,15 @@ Page({
       this.setData({
         coinTop: rowPoint.y,
         coinLeft: this._getSlotCenterX(hitCol, spline),
+        ballTransitionMs: stepIndex === 0 ? 250 : 280,
+        ballEasing: this._movementEasingForEvent(stepIndex === 0 ? 'move' : 'hit'),
       });
 
       stepIndex += 1;
-      setTimeout(animateStep, 360);
+      this._queueTimer(animateStep, stepIndex === 1 ? 300 : 340);
     };
 
-    setTimeout(animateStep, 320);
+    this._queueTimer(animateStep, 180);
   },
 
   _normalizeFrames(spline, keyframes) {
@@ -317,53 +385,51 @@ Page({
       return;
     }
 
-    const durationMs = Math.max(Number(spline.duration_ms) || 0, frames[frames.length - 1].t_ms);
-    const startedAt = Date.now();
-    let hitCursor = 0;
-    let segmentIndex = 0;
+    this._clearAnimationTimers();
 
-    const interpolate = (elapsedMs) => {
-      while (segmentIndex < frames.length - 2 && elapsedMs > frames[segmentIndex + 1].t_ms) {
-        segmentIndex += 1;
-      }
+    const firstFrame = frames[0];
+    this.setData({
+      coinTop: firstFrame.y,
+      coinLeft: firstFrame.x,
+      showCoin: true,
+      ballTransitionMs: 160,
+      ballEasing: this._movementEasingForEvent(firstFrame.event),
+      activeSlotIndex: -1,
+    });
 
-      const from = frames[segmentIndex];
-      const to = frames[Math.min(segmentIndex + 1, frames.length - 1)];
-      if (to.t_ms <= from.t_ms) {
-        return { x: to.x, y: to.y };
-      }
-
-      const ratio = (elapsedMs - from.t_ms) / (to.t_ms - from.t_ms);
-      const clamped = Math.max(0, Math.min(1, ratio));
-
-      return {
-        x: from.x + ((to.x - from.x) * clamped),
-        y: from.y + ((to.y - from.y) * clamped),
-      };
-    };
-
-    const tick = () => {
-      const elapsedMs = Math.min(Date.now() - startedAt, durationMs);
-
-      while (hitCursor < frames.length && frames[hitCursor].t_ms <= elapsedMs) {
-        const frame = frames[hitCursor];
-        if (frame.event === 'hit' && Number.isFinite(frame.row) && Number.isFinite(frame.col)) {
-          this._triggerPegHit(Math.round(frame.row), Math.round(frame.col));
-        }
-        hitCursor += 1;
-      }
-
-      const point = interpolate(elapsedMs);
-      this.setData({ coinTop: point.y, coinLeft: point.x, showCoin: true });
-
-      if (elapsedMs >= durationMs) {
-        setTimeout(() => this._finishRun(serverPrize, serverBalance), 380);
+    const runSegment = (segmentIndex) => {
+      if (segmentIndex >= frames.length - 1) {
+        this._queueTimer(() => this._finishRun(serverPrize, serverBalance), 380);
         return;
       }
 
-      setTimeout(tick, 16);
+      const from = frames[segmentIndex];
+      const to = frames[segmentIndex + 1];
+      const durationMs = Math.max(30, to.t_ms - from.t_ms);
+      const easing = this._movementEasingForEvent(to.event);
+
+      this.setData({
+        coinTop: to.y,
+        coinLeft: to.x,
+        ballTransitionMs: durationMs,
+        ballEasing: easing,
+      });
+
+      if (to.event === 'hit' && Number.isFinite(to.row) && Number.isFinite(to.col)) {
+        this._queueTimer(() => {
+          this._triggerPegHit(Math.round(to.row), Math.round(to.col));
+        }, Math.max(20, durationMs - 42));
+      }
+
+      if (to.event === 'slot' && Number.isFinite(spline.final_slot)) {
+        this._queueTimer(() => {
+          this._activateSlot(spline.final_slot, Math.max(500, durationMs + 220));
+        }, Math.max(20, durationMs - 36));
+      }
+
+      this._queueTimer(() => runSegment(segmentIndex + 1), durationMs);
     };
 
-    tick();
+    this._queueTimer(() => runSegment(0), 50);
   },
 });

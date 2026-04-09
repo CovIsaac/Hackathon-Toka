@@ -1,5 +1,26 @@
-﻿import { request } from '../../utils/request';
+import { request } from '../../utils/request';
 import { awaitLogin, fetchBalance, normalizePayout, resolveLaravelUserId, syncBalanceFromPayload } from '../../utils/user-state';
+
+const SUITS_BY_COLOR = {
+  red: ['\u2665', '\u2666'],
+  black: ['\u2660', '\u2663'],
+};
+
+function decorateCard(card) {
+  if (!card) {
+    return null;
+  }
+
+  const color = card.color === 'red' ? 'red' : 'black';
+  const candidates = SUITS_BY_COLOR[color];
+  const suit = candidates[Math.floor(Math.random() * candidates.length)];
+
+  return {
+    ...card,
+    color,
+    suit,
+  };
+}
 
 Page({
   data: {
@@ -73,7 +94,7 @@ Page({
         balance: typeof balance === 'number' ? balance : this.data.balance,
         roundId: result.round_id,
         isPlaying: true,
-        currentCard: result.current_card,
+        currentCard: decorateCard(result.current_card),
         nextCard: null,
         streak: result.streak || 0,
         currentMultiplier: multiplier,
@@ -114,7 +135,7 @@ Page({
         direction,
       },
     }).then((result) => {
-      const nextCard = result.next_card || null;
+      const nextCard = decorateCard(result.next_card || null);
       const balance = syncBalanceFromPayload(result);
 
       setTimeout(() => {
@@ -123,7 +144,7 @@ Page({
 
           this.setData({
             balance: typeof balance === 'number' ? balance : this.data.balance,
-            currentCard: result.current_card || nextCard,
+            currentCard: decorateCard(result.current_card || nextCard),
             nextCard: null,
             streak: result.streak || 0,
             currentMultiplier: multiplier,
@@ -184,7 +205,7 @@ Page({
         resultWin: true,
         resultAmount: prize,
         resultMessage: `¡Ganaste ${prize} TC!`,
-        currentCard: result.current_card || this.data.currentCard,
+        currentCard: decorateCard(result.current_card || this.data.currentCard),
         currentMultiplier: multiplier,
         potentialWin: prize,
         canHigher: false,

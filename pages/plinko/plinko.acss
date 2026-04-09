@@ -105,6 +105,7 @@ page {
   justify-content: center;
   border-radius: 8rpx;
   box-sizing: border-box;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 .slot.gold  { background: linear-gradient(180deg, #4F6BEB 0%, #1736C8 100%); }
 .slot.blue  { background: linear-gradient(180deg, #4fc3f7 0%, #0288d1 100%); }
@@ -112,6 +113,14 @@ page {
 .slot.gray  { background: linear-gradient(180deg, #B8B8C2 0%, #8a8a96 100%); }
 .slot.red   { background: linear-gradient(180deg, #D96A7C 0%, #b5495a 100%); }
 .slot.purple{ background: linear-gradient(180deg, #ab47bc 0%, #7b1fa2 100%); }
+.slot.active {
+  transform: translateY(-8rpx) scale(1.04);
+  box-shadow:
+    0 0 0 4rpx rgba(255,255,255,0.15),
+    0 0 24rpx rgba(255,255,255,0.28),
+    0 10rpx 24rpx rgba(0,0,0,0.28);
+  filter: saturate(1.15) brightness(1.08);
+}
 .slot-multi { font-size: 22rpx; font-weight: 800; color: #fff; }
 
 /* Ball */
@@ -125,15 +134,20 @@ page {
   z-index: 20;
   transform: translate(-50%, -50%) scale(1);
   transition:
+    top 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    left 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
     transform 0.1s ease-out,
     opacity 0.15s ease;
   opacity: 0;
   pointer-events: none;
+  will-change: top, left, transform;
 }
 .ball.visible { opacity: 1; }
 .ball.bouncing {
   transform: translate(-50%, -50%) scaleX(1.15) scaleY(0.85); /* Squash slightly */
   transition:
+    top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 260ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.08s ease-out,
     opacity 0.15s ease;
 }

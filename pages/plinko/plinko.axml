@@ -12,7 +12,7 @@
   <view class="game-board">
     <view class="plinko-container">
       <view class="ball {{showCoin ? 'visible' : ''}} {{ballBouncing ? 'bouncing' : ''}}"
-            style="top: {{coinTop}}rpx; left: {{coinLeft}}rpx;"></view>
+            style="top: {{coinTop}}rpx; left: {{coinLeft}}rpx; transition-duration: {{ballTransitionMs}}ms, {{ballTransitionMs}}ms, 120ms, 150ms; transition-timing-function: {{ballEasing}}, {{ballEasing}}, ease-out, ease;"></view>
 
       <view class="plinko-pyramid">
         <view class="plinko-row" a:for="{{pegs}}" a:for-item="row" a:for-index="rowIdx">
@@ -26,7 +26,7 @@
       </view>
 
       <view class="slots-row">
-        <view a:for="{{slotViews}}" a:key="index" class="slot {{item.className}}">
+        <view a:for="{{slotViews}}" a:key="index" class="slot {{item.className}} {{index === activeSlotIndex ? 'active' : ''}}">
           <text class="slot-multi">{{item.label}}</text>
         </view>
       </view>
