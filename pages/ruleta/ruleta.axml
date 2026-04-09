@@ -1,4 +1,4 @@
-<view class="container">
+﻿<view class="container">
   <view class="header">
     <view class="title-row">
       <text class="title">Gira y Gana</text>
@@ -25,15 +25,13 @@
           <view class="slot-line"></view>
         </view>
       </view>
-      <view class="win-popup {{showResult ? 'show' : ''}}" style="background: {{resultSymbol.color || '#000'}}">
-        <text class="win-text">{{prizeAmount > 0 ? '+' : ''}}{{prizeAmount}} TP</text>
+      <view class="win-popup {{showResult ? 'show' : ''}}" style="background: {{resultColor}}">
+        <text class="win-text">{{prizeAmount > 0 ? '+' : ''}}{{prizeAmount}} TC</text>
       </view>
     </view>
   </view>
 
   <view class="controls">
-
-
     <view class="spin-btn {{canSpin ? '' : 'disabled'}}" onTap="spinWheel">
       <view class="spin-btn-shadow"></view>
       <view class="spin-btn-front">
@@ -42,4 +40,4 @@
       </view>
     </view>
   </view>
-</view>                                                                                                                                                                                                              
+</view>

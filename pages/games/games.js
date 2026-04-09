@@ -1,49 +1,62 @@
+﻿import { awaitLogin, getDisplayName, refreshUserSnapshot } from '../../utils/user-state';
+
+function summarizeHistory(history) {
+  const safeHistory = Array.isArray(history) ? history : [];
+  return {
+    gamesPlayed: safeHistory.length,
+    totalWon: safeHistory.reduce((sum, item) => sum + Math.max(0, Number(item.profit) || 0), 0),
+  };
+}
+
 Page({
   data: {
-    balance: 500,
-    gamesPlayed: 12,
-    totalWon: 2500,
-    streak: 3,
+    balance: 0,
+    gamesPlayed: 0,
+    totalWon: 0,
+    streak: 0,
     activeTab: 'games',
-    userName: '...'
+    userName: 'Jugador',
   },
+
   async onLoad(query) {
     console.info(`Page onLoad with query: ${JSON.stringify(query)}`);
-    const app = getApp();
-    if (app.loginPromise) {
-      // Esperamos a que termine el login si está en proceso
-      await app.loginPromise;
-    }
-    this.updateUserInfo();
+    await awaitLogin();
+    await this.refreshPageData();
   },
-  onShow() {
-    this.updateUserInfo();
+
+  async onShow() {
+    await this.refreshPageData();
   },
-  updateUserInfo() {
-    const app = getApp();
-    if (app.globalData.userInfo) {
-      // Extraer solo el primer nombre
-      const fullName = app.globalData.userInfo.fullName || app.globalData.userInfo.firstName || app.globalData.userInfo.nickName || 'Jugador';
-      const firstName = fullName.split(' ')[0];
+
+  async refreshPageData() {
+    try {
+      const snapshot = await refreshUserSnapshot();
+      const stats = summarizeHistory(snapshot.history);
+
       this.setData({
-        userName: firstName
+        balance: snapshot.balance,
+        streak: snapshot.streakCount,
+        gamesPlayed: stats.gamesPlayed,
+        totalWon: stats.totalWon,
+        userName: getDisplayName(),
       });
-    } else {
-      // Intentar recuperar de storage si el app.js falló
-      const cached = my.getStorageSync({ key: 'userData' }).data;
-      if (cached && cached.userInfo) {
-        const fullName = cached.userInfo.fullName || cached.userInfo.firstName || 'Jugador';
-        this.setData({ userName: fullName.split(' ')[0] });
-      }
+    } catch (error) {
+      console.error('No se pudo cargar el dashboard:', error);
+      this.setData({ userName: getDisplayName() });
     }
   },
+
   goToGame(e) {
     const game = e.currentTarget.dataset.game;
     my.navigateTo({ url: `/pages/${game}/${game}` });
   },
+
   navigateTo(e) {
     const page = e.currentTarget.dataset.page;
-    if (page === this.data.activeTab) return;
+    if (page === this.data.activeTab) {
+      return;
+    }
+
     my.redirectTo({ url: `/pages/${page}/${page}` });
-  }
+  },
 });

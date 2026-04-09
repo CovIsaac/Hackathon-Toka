@@ -1,7 +1,6 @@
-<view class="container">
+﻿<view class="container">
   <view class="header">
     <view class="title-row">
-
       <text class="title">Árbol Dorado</text>
     </view>
     <view class="balance">
@@ -10,7 +9,6 @@
     </view>
   </view>
 
-  <!-- Event Banner -->
   <view class="event-banner" a:if="{{activeEvent}}" onTap="atenderEvento">
     <view class="event-main-row">
       <view class="event-icon-wrap">
@@ -18,7 +16,7 @@
       </view>
       <view class="event-info">
         <text class="event-name">{{activeEvent.name}}</text>
-        <text class="event-hint">Toca para: {{activeEvent.action}}</text>
+        <text class="event-hint">Toca para: {{activeEvent.actionLabel}}</text>
       </view>
       <view class="event-action-btn">
         <text class="event-action-text">RESOLVER</text>
@@ -32,12 +30,9 @@
     </view>
   </view>
 
-  <!-- Tree Display -->
   <view class="tree-area">
-    <!-- Ambient glow -->
     <view class="ambient-glow stage-{{stage}}"></view>
 
-    <!-- Stage badge -->
     <view class="stage-badge-row">
       <view class="stage-badge">
         <text class="stage-badge-text">Etapa {{stage + 1}} / 10</text>
@@ -48,24 +43,18 @@
       </view>
     </view>
 
-    <!-- Tree Scene -->
     <view class="tree-scene">
-      <!-- Particle sparkles (decorative) -->
       <view class="sparkle sp1 stage-{{stage}}"></view>
       <view class="sparkle sp2 stage-{{stage}}"></view>
       <view class="sparkle sp3 stage-{{stage}}"></view>
       <view class="sparkle sp4 stage-{{stage}}"></view>
 
-      <!-- Tree composed of triangles via borders + canopy circles -->
       <view class="tree-wrapper stage-{{stage}}">
-
-        <!-- Stage 0: Seed -->
         <view class="seed-wrap" a:if="{{stage === 0}}">
           <text class="seed-emoji">🌰</text>
           <text class="seed-label">Semilla</text>
         </view>
 
-        <!-- Stage 1: Sprout -->
         <view class="sprout-wrap" a:if="{{stage === 1}}">
           <view class="sprout-leaves">
             <view class="sprout-leaf left"></view>
@@ -74,7 +63,6 @@
           <view class="sprout-stem"></view>
         </view>
 
-        <!-- Stage 2-6: Growing tree using triangles -->
         <view class="grown-tree" a:if="{{stage >= 2 && stage <= 6}}">
           <view class="tri-top stage-{{stage}}"></view>
           <view class="tri-mid stage-{{stage}}" a:if="{{stage >= 3}}"></view>
@@ -82,30 +70,25 @@
           <view class="trunk stage-{{stage}}"></view>
         </view>
 
-        <!-- Stage 7-9: Golden/Mystic tree -->
         <view class="golden-tree" a:if="{{stage >= 7}}">
           <view class="gold-halo stage-{{stage}}"></view>
           <view class="gold-tri-top stage-{{stage}}"></view>
           <view class="gold-tri-mid stage-{{stage}}"></view>
           <view class="gold-tri-bot stage-{{stage}}"></view>
           <view class="gold-trunk stage-{{stage}}"></view>
-          <!-- Coin leaves for stage 9 -->
           <view class="coin-leaf cl1" a:if="{{stage === 9}}">🪙</view>
           <view class="coin-leaf cl2" a:if="{{stage === 9}}">🪙</view>
           <view class="coin-leaf cl3" a:if="{{stage === 9}}">🪙</view>
         </view>
       </view>
 
-      <!-- Ground shadow -->
       <view class="tree-ground stage-{{stage}}"></view>
     </view>
 
-    <!-- Stage name -->
     <view class="stage-name-row">
       <text class="stage-name">{{stageName}}</text>
     </view>
 
-    <!-- Progress bar -->
     <view class="progress-section" a:if="{{!isMaxStage}}">
       <view class="progress-header">
         <text class="progress-next">Siguiente: {{nextStageName}}</text>
@@ -123,7 +106,6 @@
     </view>
   </view>
 
-  <!-- Bank & Actions -->
   <view class="bank-section">
     <view class="bank-header">
       <text class="bank-label">TC Generados</text>
@@ -144,21 +126,19 @@
         <text class="commission-net">+{{netTP}} TC</text>
       </view>
       <view class="commission-row">
-        <text class="commission-label">Comisión (15%)</text>
+        <text class="commission-label">{{commissionLabel}}</text>
         <text class="commission-fee">−{{commissionTP}} TC</text>
       </view>
     </view>
   </view>
 
-  <!-- Water Button -->
   <view class="action-row">
     <view class="regar-btn {{canRegar ? '' : 'disabled'}}" onTap="regar">
       <text class="regar-emoji">💧</text>
       <view class="regar-info">
         <text class="regar-text">Regar el Árbol</text>
-        <text class="regar-hint">Cuesta 20 TC · +10 min crecimiento</text>
+        <text class="regar-hint">Cuesta {{waterCost}} TC</text>
       </view>
     </view>
   </view>
-
 </view>

@@ -1,192 +1,103 @@
-// ── Stage Config ──
-// rate = TP generated per 30 seconds
-// threshold = cumulative active seconds to reach this stage
-const STAGES = [
-  { name: 'Semilla',         rate: 1,  threshold: 0 },
-  { name: 'Brote',           rate: 1,  threshold: 300 },      // 5 min
-  { name: 'Plántula',        rate: 1,  threshold: 900 },      // 15 min
-  { name: 'Arbusto',         rate: 2,  threshold: 1800 },     // 30 min
-  { name: 'Árbol Joven',     rate: 2,  threshold: 3600 },     // 1h
-  { name: 'Árbol Fuerte',    rate: 3,  threshold: 7200 },     // 2h
-  { name: 'Árbol Grande',    rate: 4,  threshold: 14400 },    // 4h
-  { name: 'Árbol Frondoso',  rate: 5,  threshold: 28800 },    // 8h
-  { name: 'Árbol Dorado',    rate: 6,  threshold: 57600 },    // 16h
-  { name: 'Árbol Místico',   rate: 7,  threshold: 115200 },   // 32h
-];
+﻿import { request } from '../../utils/request';
+import { awaitLogin, normalizePayout, resolveLaravelUserId, syncBalanceFromPayload } from '../../utils/user-state';
 
-const EVENTS = [
-  { id: 'drought',  name: 'Sequía',      emoji: '🌵', action: 'Regar el árbol' },
-  { id: 'plague',   name: 'Plaga',       emoji: '🐛', action: 'Fumigar' },
-  { id: 'storm',    name: 'Tormenta',    emoji: '⛈️', action: 'Proteger' },
-  { id: 'leaves',   name: 'Hojas Secas', emoji: '🍂', action: 'Podar' },
-];
+const EVENT_META = {
+  drought: { emoji: '🌵', actionLabel: 'Regar el árbol' },
+  plague: { emoji: '🐛', actionLabel: 'Fumigar' },
+  storm: { emoji: '⛈️', actionLabel: 'Proteger' },
+  leaves: { emoji: '🍂', actionLabel: 'Podar' },
+};
 
-const EVENT_INTERVAL = 4 * 3600; // Check for event every 4 hours minimum
-const GENERATION_INTERVAL = 30;   // Generate TP every 30 seconds
-const EVENT_TIMEOUT = 60;         // Seconds to respond before penalty
+function formatDuration(totalSeconds) {
+  const seconds = Math.max(0, Number(totalSeconds) || 0);
 
-function getDefaultData() {
+  if (seconds >= 3600) {
+    return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}min`;
+  }
+
+  if (seconds >= 60) {
+    return `${Math.floor(seconds / 60)}min ${seconds % 60}s`;
+  }
+
+  return `${seconds}s`;
+}
+
+function decorateEvent(event) {
+  if (!event) {
+    return null;
+  }
+
+  const meta = EVENT_META[event.id] || { emoji: '⚠️', actionLabel: 'Resolver' };
   return {
-    stage: 0,
-    growthSeconds: 0,
-    bankedTP: 0,
-    lastUpdate: Date.now(),
-    lastEventCheck: Date.now(),
-    activeEvent: null,
-    totalGenerated: 0,
-    eventsAttended: 0,
-    eventTimer: 0,
-    extraPauseSeconds: 0
+    ...event,
+    emoji: meta.emoji,
+    actionLabel: meta.actionLabel,
+    remaining_seconds: Number(event.remaining_seconds) || 0,
   };
 }
 
-function getStageForSeconds(seconds) {
-  let stage = 0;
-  for (let i = STAGES.length - 1; i >= 0; i--) {
-    if (seconds >= STAGES[i].threshold) {
-      stage = i;
-      break;
-    }
-  }
-  return stage;
+function extractState(payload) {
+  return (payload && (payload.state || (payload.game && payload.game.visual_data))) || {};
 }
 
 Page({
   data: {
-    balance: 500,
+    userId: null,
+    balance: 0,
     stage: 0,
-    stageName: STAGES[0].name,
-    stageRate: STAGES[0].rate,
+    stageName: 'Semilla',
+    stageRate: 1,
     growthSeconds: 0,
     bankedTP: 0,
     totalGenerated: 0,
     eventsAttended: 0,
     activeEvent: null,
-    // UI
     progressPercent: 0,
-    nextStageName: STAGES[1].name,
-    timeToNext: '',
+    nextStageName: 'MAX',
+    timeToNext: '0s',
+    secondsToNextStage: 0,
     isMaxStage: false,
     canCobrar: false,
     canRegar: false,
     generating: false,
-    // Commission
     commissionTP: 0,
+    commissionLabel: 'Comisión (20%)',
     netTP: 0,
-    // Event timer
     eventTimer: 0,
-    extraPauseSeconds: 0
+    extraPauseSeconds: 0,
+    waterCost: 30,
   },
+
   _timer: null,
-  _saveData: null,
+  _tickCount: 0,
+  _syncInFlight: false,
 
-
+  onLoad() {
+    this.bootstrap();
+  },
 
   onShow() {
-    this.loadData();
-    this.processOfflineTime();
-    this.updateUI();
-    this.startTimer();
+    if (this.data.userId) {
+      this.loadState();
+      this.startTimer();
+    }
   },
 
   onHide() {
     this.stopTimer();
-    this.saveData();
   },
 
-  // ── Persistence ──
-  loadData() {
-    try {
-      const res = my.getStorageSync({ key: 'goldentree_data' });
-      if (res && res.data) {
-        this._saveData = res.data;
-        // Backwards compat: ensure new fields exist
-        if (this._saveData.eventTimer === undefined) this._saveData.eventTimer = 0;
-        if (this._saveData.extraPauseSeconds === undefined) this._saveData.extraPauseSeconds = 0;
-      } else {
-        this._saveData = getDefaultData();
-      }
-    } catch (e) {
-      this._saveData = getDefaultData();
-    }
-    // Load global balance
-    try {
-      const bal = my.getStorageSync({ key: 'global_balance' });
-      if (bal && typeof bal.data === 'number') {
-        this._saveData.balance = bal.data;
-      }
-    } catch (e) {}
+  async bootstrap() {
+    await awaitLogin();
+    const userId = resolveLaravelUserId();
+    this.setData({ userId });
+    await this.loadState();
+    this.startTimer();
   },
 
-  saveData() {
-    const data = {
-      stage: this._saveData.stage,
-      growthSeconds: this._saveData.growthSeconds,
-      bankedTP: this._saveData.bankedTP,
-      lastUpdate: Date.now(),
-      lastEventCheck: this._saveData.lastEventCheck,
-      activeEvent: this._saveData.activeEvent,
-      totalGenerated: this._saveData.totalGenerated,
-      eventsAttended: this._saveData.eventsAttended,
-      eventTimer: this._saveData.eventTimer,
-      extraPauseSeconds: this._saveData.extraPauseSeconds
-    };
-    try {
-      my.setStorageSync({ key: 'goldentree_data', data: data });
-    } catch (e) {}
-  },
-
-  // ── Offline Calculation ──
-  processOfflineTime() {
-    const now = Date.now();
-    const elapsed = Math.floor((now - this._saveData.lastUpdate) / 1000);
-    if (elapsed <= 0) return;
-
-    // Active event: advance timer offline, apply penalty if expired
-    if (this._saveData.activeEvent) {
-      const timerLeft = (this._saveData.eventTimer || 0) - elapsed;
-      if (timerLeft <= 0) {
-        this.applyEventPenalty();
-      } else {
-        this._saveData.eventTimer = timerLeft;
-      }
-      this._saveData.lastUpdate = now;
-      return;
-    }
-
-    // Extra pause from leaves penalty
-    if (this._saveData.extraPauseSeconds > 0) {
-      this._saveData.extraPauseSeconds = Math.max(0, this._saveData.extraPauseSeconds - elapsed);
-      this._saveData.lastUpdate = now;
-      return;
-    }
-
-    // Calculate TP generated while away
-    const stage = getStageForSeconds(this._saveData.growthSeconds);
-    const rate = STAGES[stage].rate;
-    const cycles = Math.floor(elapsed / GENERATION_INTERVAL);
-    const generated = cycles * rate;
-
-    this._saveData.growthSeconds += elapsed;
-    this._saveData.bankedTP += generated;
-    this._saveData.totalGenerated += generated;
-    this._saveData.stage = getStageForSeconds(this._saveData.growthSeconds);
-    this._saveData.lastUpdate = now;
-
-    // Check if event should have triggered while away
-    const timeSinceEventCheck = Math.floor((now - this._saveData.lastEventCheck) / 1000);
-    if (timeSinceEventCheck >= EVENT_INTERVAL) {
-      this.triggerRandomEvent();
-      this._saveData.lastEventCheck = now;
-    }
-  },
-
-  // ── Live Timer ──
   startTimer() {
     this.stopTimer();
-    this._timer = setInterval(() => {
-      this.tick();
-    }, 1000);
+    this._timer = setInterval(() => this.tickLocalState(), 1000);
   },
 
   stopTimer() {
@@ -196,200 +107,171 @@ Page({
     }
   },
 
-  tick() {
-    // Extra pause (after leaves penalty)
-    if (this._saveData.extraPauseSeconds > 0) {
-      this._saveData.extraPauseSeconds -= 1;
-      this.updateUI();
+  tickLocalState() {
+    const updates = {};
+
+    if (this.data.eventTimer > 0) {
+      updates.eventTimer = this.data.eventTimer - 1;
+      if (this.data.activeEvent) {
+        updates.activeEvent = {
+          ...this.data.activeEvent,
+          remaining_seconds: updates.eventTimer,
+        };
+      }
+    }
+
+    if (this.data.extraPauseSeconds > 0) {
+      updates.extraPauseSeconds = this.data.extraPauseSeconds - 1;
+    }
+
+    if (this.data.generating && this.data.secondsToNextStage > 0) {
+      updates.secondsToNextStage = this.data.secondsToNextStage - 1;
+      updates.timeToNext = formatDuration(updates.secondsToNextStage);
+    }
+
+    if (Object.keys(updates).length) {
+      this.setData(updates);
+    }
+
+    this._tickCount += 1;
+    if (this._tickCount % 10 === 0) {
+      this.loadState(true);
+    }
+  },
+
+  applyState(payload) {
+    const state = extractState(payload);
+    const activeEvent = decorateEvent(state.active_event || null);
+    const commissionPercent = state.banked_tp > 0
+      ? Math.round((Number(state.commission_tp || 0) / Number(state.banked_tp || 1)) * 100)
+      : 20;
+    const balance = syncBalanceFromPayload(payload);
+
+    this.setData({
+      balance: typeof balance === 'number' ? balance : this.data.balance,
+      stage: Number(state.stage) || 0,
+      stageName: state.stage_name || 'Semilla',
+      stageRate: Number(state.stage_rate) || 1,
+      growthSeconds: Number(state.growth_seconds) || 0,
+      bankedTP: Number(state.banked_tp) || 0,
+      totalGenerated: Number(state.total_generated) || 0,
+      eventsAttended: Number(state.events_attended) || 0,
+      activeEvent,
+      progressPercent: Number(state.progress_percent) || 0,
+      nextStageName: state.next_stage_name || 'MAX',
+      timeToNext: formatDuration(Number(state.seconds_to_next_stage) || 0),
+      secondsToNextStage: Number(state.seconds_to_next_stage) || 0,
+      isMaxStage: !!state.is_max_stage,
+      canCobrar: (Number(state.banked_tp) || 0) >= 1,
+      canRegar: (typeof balance === 'number' ? balance : this.data.balance) >= (Number(state.water_cost) || 0) && !activeEvent,
+      generating: !!state.generating,
+      commissionTP: Number(state.commission_tp) || 0,
+      commissionLabel: `Comisión (${commissionPercent}%)`,
+      netTP: Number(state.net_tp) || 0,
+      eventTimer: activeEvent ? Number(activeEvent.remaining_seconds) || 0 : 0,
+      extraPauseSeconds: Number(state.extra_pause_seconds) || 0,
+      waterCost: Number(state.water_cost) || 30,
+    });
+  },
+
+  async loadState(silent = false) {
+    if (!this.data.userId || this._syncInFlight) {
       return;
     }
 
-    // Active event countdown
-    if (this._saveData.activeEvent) {
-      this._saveData.eventTimer = Math.max(0, (this._saveData.eventTimer || 0) - 1);
-      if (this._saveData.eventTimer <= 0) {
-        this.applyEventPenalty();
-        return;
-      }
-      this.updateUI();
-      return;
+    this._syncInFlight = true;
+    if (!silent) {
+      my.showLoading({ content: 'Sincronizando...' });
     }
 
-    this._saveData.growthSeconds += 1;
-
-    // Generate TP every 30 seconds
-    if (this._saveData.growthSeconds % GENERATION_INTERVAL === 0) {
-      const stage = getStageForSeconds(this._saveData.growthSeconds);
-      const rate = STAGES[stage].rate;
-      this._saveData.bankedTP += rate;
-      this._saveData.totalGenerated += rate;
-    }
-
-    // Check stage advancement
-    const newStage = getStageForSeconds(this._saveData.growthSeconds);
-    if (newStage !== this._saveData.stage) {
-      this._saveData.stage = newStage;
-    }
-
-    // Check event trigger
-    const now = Date.now();
-    const timeSinceEventCheck = Math.floor((now - this._saveData.lastEventCheck) / 1000);
-    if (timeSinceEventCheck >= EVENT_INTERVAL) {
-      if (Math.random() < 0.3) {
-        this.triggerRandomEvent();
-      }
-      this._saveData.lastEventCheck = now;
-    }
-
-    // Auto-save every 30 seconds
-    if (this._saveData.growthSeconds % 30 === 0) {
-      this.saveData();
-    }
-
-    this.updateUI();
-  },
-
-  // ── Events ──
-  triggerRandomEvent() {
-    const event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-    this._saveData.activeEvent = {
-      ...event,
-      triggeredAt: Date.now()
-    };
-    this._saveData.eventTimer = EVENT_TIMEOUT;
-  },
-
-  applyEventPenalty() {
-    const event = this._saveData.activeEvent;
-    if (!event) return;
-
-    switch (event.id) {
-      case 'drought':
-        // Lose 20% of banked TP
-        this._saveData.bankedTP = Math.floor(this._saveData.bankedTP * 0.80);
-        break;
-      case 'plague':
-        // Drop 1 stage (regress growthSeconds to previous stage threshold)
-        if (this._saveData.stage > 0) {
-          const newStage = this._saveData.stage - 1;
-          this._saveData.growthSeconds = STAGES[newStage].threshold;
-          this._saveData.stage = newStage;
-        }
-        break;
-      case 'storm':
-        // Lose all banked TP
-        this._saveData.bankedTP = 0;
-        break;
-      case 'leaves':
-        // Pause generation for 5 extra minutes (300s)
-        this._saveData.extraPauseSeconds = 300;
-        break;
-    }
-
-    this._saveData.activeEvent = null;
-    this._saveData.eventTimer = 0;
-    this._saveData.lastEventCheck = Date.now();
-    this.saveData();
-    this.updateUI();
-  },
-
-  atenderEvento() {
-    if (!this._saveData.activeEvent) return;
-    this._saveData.activeEvent = null;
-    this._saveData.eventTimer = 0;
-    this._saveData.eventsAttended += 1;
-    this._saveData.lastEventCheck = Date.now();
-    this.saveData();
-    this.updateUI();
-  },
-
-  // ── Actions ──
-  cobrar() {
-    if (this._saveData.bankedTP <= 0) return;
-    const gross = Math.floor(this._saveData.bankedTP);
-    const commission = Math.floor(gross * 0.15);
-    const net = gross - commission;
-    // Opción B: reset bankedTP only, keep stage & growthSeconds
-    this._saveData.bankedTP = 0;
-    const newBalance = (this.data.balance || 500) + net;
-    this.setData({ balance: newBalance });
     try {
-      my.setStorageSync({ key: 'global_balance', data: newBalance });
-    } catch (e) {}
-    this.saveData();
-    this.updateUI();
+      const payload = await request({
+        url: '/api/goldentree/state',
+        method: 'GET',
+        data: { user_id: this.data.userId },
+      });
+
+      this.applyState(payload);
+    } catch (error) {
+      console.error('No se pudo sincronizar GoldenTree:', error);
+      if (!silent) {
+        my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      }
+    } finally {
+      this._syncInFlight = false;
+      if (!silent) {
+        my.hideLoading();
+      }
+    }
+  },
+
+  cobrar() {
+    if (!this.data.canCobrar || !this.data.userId) {
+      return;
+    }
+
+    my.showLoading({ content: 'Cobrando...' });
+
+    request({
+      url: '/api/goldentree/collect',
+      method: 'POST',
+      data: { user_id: this.data.userId },
+    }).then((payload) => {
+      my.hideLoading();
+      this.applyState(payload);
+      const collected = normalizePayout(payload);
+      my.showToast({ content: `+${collected} TC`, type: 'success' });
+    }).catch((error) => {
+      my.hideLoading();
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('GoldenTree collect error:', error);
+    });
   },
 
   regar() {
-    const cost = 20;
-    if (this.data.balance < cost) return;
-    if (this._saveData.activeEvent) return;
-
-    const newBalance = this.data.balance - cost;
-    this._saveData.growthSeconds += 600; // Advance 10 minutes
-    this._saveData.stage = getStageForSeconds(this._saveData.growthSeconds);
-
-    this.setData({ balance: newBalance });
-    try {
-      my.setStorageSync({ key: 'global_balance', data: newBalance });
-    } catch (e) {}
-    this.saveData();
-    this.updateUI();
-  },
-
-  // ── UI Update ──
-  updateUI() {
-    const s = this._saveData;
-    const stage = s.stage;
-    const currentThreshold = STAGES[stage].threshold;
-    const isMax = stage >= STAGES.length - 1;
-    const nextThreshold = isMax ? currentThreshold : STAGES[stage + 1].threshold;
-    const nextName = isMax ? 'MAX' : STAGES[stage + 1].name;
-
-    // Progress to next stage
-    let progressPercent = 100;
-    let timeToNext = '';
-    if (!isMax) {
-      const range = nextThreshold - currentThreshold;
-      const progress = s.growthSeconds - currentThreshold;
-      progressPercent = Math.min(Math.floor((progress / range) * 100), 100);
-      const remaining = nextThreshold - s.growthSeconds;
-      if (remaining > 3600) {
-        timeToNext = Math.floor(remaining / 3600) + 'h ' + Math.floor((remaining % 3600) / 60) + 'min';
-      } else if (remaining > 60) {
-        timeToNext = Math.floor(remaining / 60) + 'min ' + (remaining % 60) + 's';
-      } else {
-        timeToNext = remaining + 's';
-      }
+    if (!this.data.canRegar || !this.data.userId) {
+      return;
     }
 
-    // Commission calculation
-    const gross = Math.floor(s.bankedTP);
-    const commissionTP = Math.floor(gross * 0.15);
-    const netTP = gross - commissionTP;
+    my.showLoading({ content: 'Regando...' });
 
-    const isGenerating = !s.activeEvent && !(s.extraPauseSeconds > 0);
-
-    this.setData({
-      stage: stage,
-      stageName: STAGES[stage].name,
-      stageRate: STAGES[stage].rate,
-      growthSeconds: s.growthSeconds,
-      bankedTP: gross,
-      totalGenerated: Math.floor(s.totalGenerated),
-      eventsAttended: s.eventsAttended,
-      activeEvent: s.activeEvent,
-      progressPercent: progressPercent,
-      nextStageName: nextName,
-      timeToNext: timeToNext,
-      isMaxStage: isMax,
-      canCobrar: gross >= 1,
-      canRegar: this.data.balance >= 20 && !s.activeEvent,
-      generating: isGenerating,
-      commissionTP: commissionTP,
-      netTP: netTP,
-      eventTimer: s.eventTimer || 0,
-      extraPauseSeconds: s.extraPauseSeconds || 0
+    request({
+      url: '/api/goldentree/water',
+      method: 'POST',
+      data: { user_id: this.data.userId },
+    }).then((payload) => {
+      my.hideLoading();
+      this.applyState(payload);
+      my.showToast({ content: 'Árbol regado', type: 'success' });
+    }).catch((error) => {
+      my.hideLoading();
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('GoldenTree water error:', error);
     });
-  }
+  },
+
+  atenderEvento() {
+    if (!this.data.activeEvent || !this.data.userId) {
+      return;
+    }
+
+    my.showLoading({ content: 'Resolviendo...' });
+
+    request({
+      url: '/api/goldentree/resolve-event',
+      method: 'POST',
+      data: {
+        user_id: this.data.userId,
+        event_id: this.data.activeEvent.id,
+      },
+    }).then((payload) => {
+      my.hideLoading();
+      this.applyState(payload);
+      my.showToast({ content: 'Evento resuelto', type: 'success' });
+    }).catch((error) => {
+      my.hideLoading();
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('GoldenTree resolve event error:', error);
+    });
+  },
 });

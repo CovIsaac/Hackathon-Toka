@@ -1,36 +1,12 @@
-const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const SUITS = ['♠','♥','♦','♣'];
-const SUIT_COLORS = { '♠': 'black', '♥': 'red', '♦': 'red', '♣': 'black' };
-const HOUSE_EDGE = 0.9; // 10% house edge
-
-function randomCard() {
-  const rankIndex = Math.floor(Math.random() * 13); // 0-12
-  const suit = SUITS[Math.floor(Math.random() * 4)];
-  return {
-    rank: RANKS[rankIndex],
-    value: rankIndex + 2, // 2-14
-    suit: suit,
-    color: SUIT_COLORS[suit]
-  };
-}
-
-function calcMultiplier(cardValue, direction) {
-  // How many of the 12 other values satisfy the guess?
-  let winning;
-  if (direction === 'higher') {
-    winning = 14 - cardValue; // values from cardValue+1 to 14
-  } else {
-    winning = cardValue - 2;  // values from 2 to cardValue-1
-  }
-  if (winning <= 0) return 0; // impossible bet
-  // Fair multiplier = 12/winning, then apply house edge
-  return Math.round(HOUSE_EDGE * (12 / winning) * 100) / 100;
-}
+﻿import { request } from '../../utils/request';
+import { awaitLogin, fetchBalance, normalizePayout, resolveLaravelUserId, syncBalanceFromPayload } from '../../utils/user-state';
 
 Page({
   data: {
-    balance: 500,
+    userId: null,
+    balance: 0,
     cost: 10,
+    roundId: null,
     isPlaying: false,
     currentCard: null,
     nextCard: null,
@@ -45,106 +21,178 @@ Page({
     resultWin: false,
     resultAmount: 0,
     flipping: false,
-    resultMessage: ''
+    resultMessage: '',
+  },
+
+  onLoad() {
+    this.bootstrap();
+  },
+
+  onShow() {
+    if (this.data.userId && !this.data.isPlaying) {
+      this.loadBalance();
+    }
+  },
+
+  async bootstrap() {
+    await awaitLogin();
+    const userId = resolveLaravelUserId();
+    this.setData({ userId });
+    await this.loadBalance();
+  },
+
+  async loadBalance() {
+    try {
+      const result = await fetchBalance();
+      this.setData({ balance: result.balance });
+    } catch (error) {
+      console.error('Error loading balance', error);
+    }
   },
 
   startGame() {
-    if (this.data.isPlaying || this.data.cost > this.data.balance) return;
-    
-    const card = randomCard();
-    const hMult = calcMultiplier(card.value, 'higher');
-    const lMult = calcMultiplier(card.value, 'lower');
-    
-    this.setData({
-      balance: this.data.balance - this.data.cost,
-      isPlaying: true,
-      currentCard: card,
-      nextCard: null,
-      streak: 0,
-      currentMultiplier: 1,
-      potentialWin: this.data.cost,
-      higherMult: hMult,
-      lowerMult: lMult,
-      canHigher: hMult > 0,
-      canLower: lMult > 0,
-      showResult: false,
-      flipping: false,
-      resultMessage: ''
+    if (this.data.isPlaying || this.data.cost > this.data.balance || !this.data.userId) {
+      return;
+    }
+
+    my.showLoading({ content: 'Repartiendo...' });
+
+    request({
+      url: '/api/hilo/start',
+      method: 'POST',
+      data: {
+        user_id: this.data.userId,
+        bet: this.data.cost,
+      },
+    }).then((result) => {
+      my.hideLoading();
+      const balance = syncBalanceFromPayload(result);
+      const multiplier = result.game && typeof result.game.multiplier === 'number' ? result.game.multiplier : 1;
+
+      this.setData({
+        balance: typeof balance === 'number' ? balance : this.data.balance,
+        roundId: result.round_id,
+        isPlaying: true,
+        currentCard: result.current_card,
+        nextCard: null,
+        streak: result.streak || 0,
+        currentMultiplier: multiplier,
+        potentialWin: result.potential_payout || this.data.cost,
+        higherMult: result.higher_multiplier || 0,
+        lowerMult: result.lower_multiplier || 0,
+        canHigher: !!result.can_higher,
+        canLower: !!result.can_lower,
+        showResult: false,
+        flipping: false,
+        resultMessage: '',
+      });
+    }).catch((error) => {
+      my.hideLoading();
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('API error:', error);
     });
   },
+
   guess(e) {
-    if (!this.data.isPlaying || this.data.flipping) return;
-    
-    const direction = e.currentTarget.dataset.direction;
-    const mult = direction === 'higher' ? this.data.higherMult : this.data.lowerMult;
-    if (mult <= 0) return;
-    
-    const next = randomCard();
-    // Avoid same value — redraw
-    let finalCard = next;
-    let attempts = 0;
-    while (finalCard.value === this.data.currentCard.value && attempts < 20) {
-      finalCard = randomCard();
-      attempts++;
+    if (!this.data.isPlaying || this.data.flipping || !this.data.roundId) {
+      return;
     }
-    
-    // If still same after 20 tries, treat as loss
-    const won = finalCard.value !== this.data.currentCard.value && (
-      (direction === 'higher' && finalCard.value > this.data.currentCard.value) ||
-      (direction === 'lower' && finalCard.value < this.data.currentCard.value)
-    );
-    
-    // Show the card with flip animation
-    this.setData({ flipping: true, nextCard: finalCard });
-    
-    setTimeout(() => {
-      if (won) {
-        const newMult = Math.round(this.data.currentMultiplier * mult * 100) / 100;
-        const newPotential = Math.round(this.data.cost * newMult * 100) / 100;
-        const newStreak = this.data.streak + 1;
-        
-        const hMult = calcMultiplier(finalCard.value, 'higher');
-        const lMult = calcMultiplier(finalCard.value, 'lower');
-        
+
+    const direction = e.currentTarget.dataset.direction;
+    const isAllowed = direction === 'higher' ? this.data.canHigher : this.data.canLower;
+    if (!isAllowed) {
+      return;
+    }
+
+    this.setData({ flipping: true, showResult: false, resultMessage: '' });
+
+    request({
+      url: '/api/hilo/guess',
+      method: 'POST',
+      data: {
+        user_id: this.data.userId,
+        direction,
+      },
+    }).then((result) => {
+      const nextCard = result.next_card || null;
+      const balance = syncBalanceFromPayload(result);
+
+      setTimeout(() => {
+        if (result.won) {
+          const multiplier = result.game && typeof result.game.multiplier === 'number' ? result.game.multiplier : this.data.currentMultiplier;
+
+          this.setData({
+            balance: typeof balance === 'number' ? balance : this.data.balance,
+            currentCard: result.current_card || nextCard,
+            nextCard: null,
+            streak: result.streak || 0,
+            currentMultiplier: multiplier,
+            potentialWin: result.potential_payout || this.data.potentialWin,
+            higherMult: result.higher_multiplier || 0,
+            lowerMult: result.lower_multiplier || 0,
+            canHigher: !!result.can_higher,
+            canLower: !!result.can_lower,
+            flipping: false,
+          });
+
+          return;
+        }
+
         this.setData({
-          currentCard: finalCard,
+          balance: typeof balance === 'number' ? balance : this.data.balance,
+          currentCard: nextCard || this.data.currentCard,
           nextCard: null,
-          streak: newStreak,
-          currentMultiplier: newMult,
-          potentialWin: newPotential,
-          higherMult: hMult,
-          lowerMult: lMult,
-          canHigher: hMult > 0,
-          canLower: lMult > 0,
-          flipping: false
-        });
-      } else {
-        // Lost!
-        this.setData({
-          currentCard: finalCard,
-          nextCard: null,
+          roundId: null,
           isPlaying: false,
           flipping: false,
           showResult: true,
           resultWin: false,
           resultAmount: this.data.cost,
-          resultMessage: '¡Perdiste ' + this.data.cost + ' TP!'
+          resultMessage: `¡Perdiste ${this.data.cost} TC!`,
+          canHigher: false,
+          canLower: false,
         });
-      }
-    }, 800);
-  },
-  cashOut() {
-    if (!this.data.isPlaying || this.data.streak < 1 || this.data.flipping) return;
-    
-    const winnings = Math.floor(this.data.potentialWin);
-    
-    this.setData({
-      balance: this.data.balance + winnings,
-      isPlaying: false,
-      showResult: true,
-      resultWin: true,
-      resultAmount: winnings,
-      resultMessage: '¡Ganaste ' + winnings + ' TP!'
+      }, 800);
+    }).catch((error) => {
+      this.setData({ flipping: false });
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('API error:', error);
     });
-  }
+  },
+
+  cashOut() {
+    if (!this.data.isPlaying || this.data.streak < 1 || this.data.flipping || !this.data.roundId) {
+      return;
+    }
+
+    request({
+      url: '/api/hilo/cashout',
+      method: 'POST',
+      data: {
+        user_id: this.data.userId,
+      },
+    }).then((result) => {
+      const prize = normalizePayout(result);
+      const balance = syncBalanceFromPayload(result);
+      const multiplier = result.game && typeof result.game.multiplier === 'number' ? result.game.multiplier : this.data.currentMultiplier;
+
+      this.setData({
+        balance: typeof balance === 'number' ? balance : this.data.balance,
+        roundId: null,
+        isPlaying: false,
+        showResult: true,
+        resultWin: true,
+        resultAmount: prize,
+        resultMessage: `¡Ganaste ${prize} TC!`,
+        currentCard: result.current_card || this.data.currentCard,
+        currentMultiplier: multiplier,
+        potentialWin: prize,
+        canHigher: false,
+        canLower: false,
+      });
+    }).catch((error) => {
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('API error:', error);
+    });
+  },
 });

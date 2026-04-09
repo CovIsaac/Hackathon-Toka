@@ -1,4 +1,4 @@
-<view class="container">
+﻿<view class="container">
   <view class="header">
     <view class="title-row">
       <text class="title">Plinko</text>
@@ -11,11 +11,9 @@
 
   <view class="game-board">
     <view class="plinko-container">
-      <!-- Ball -->
       <view class="ball {{showCoin ? 'visible' : ''}} {{ballBouncing ? 'bouncing' : ''}}"
             style="top: {{coinTop}}rpx; left: {{coinLeft}}rpx;"></view>
 
-      <!-- Pegs — dynamic so we can apply .hit per peg -->
       <view class="plinko-pyramid">
         <view class="plinko-row" a:for="{{pegs}}" a:for-item="row" a:for-index="rowIdx">
           <view
@@ -27,15 +25,10 @@
         </view>
       </view>
 
-      <!-- Prize slots -->
       <view class="slots-row">
-        <view class="slot gold"><text class="slot-multi">10x</text></view>
-        <view class="slot blue"><text class="slot-multi">3x</text></view>
-        <view class="slot green"><text class="slot-multi">1x</text></view>
-        <view class="slot gray"><text class="slot-multi">0.5x</text></view>
-        <view class="slot green"><text class="slot-multi">1x</text></view>
-        <view class="slot blue"><text class="slot-multi">3x</text></view>
-        <view class="slot gold"><text class="slot-multi">10x</text></view>
+        <view a:for="{{slotViews}}" a:key="index" class="slot {{item.className}}">
+          <text class="slot-multi">{{item.label}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -46,5 +39,4 @@
       <text class="play-text">{{isPlaying ? 'Jugando...' : 'Jugar (10 TC)'}}</text>
     </view>
   </view>
-
 </view>

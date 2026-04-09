@@ -1,122 +1,185 @@
+﻿import { request } from '../../utils/request';
+import { awaitLogin, fetchBalance, normalizePayout, resolveLaravelUserId, syncBalanceFromPayload } from '../../utils/user-state';
+
+const TIER_META = {
+  common: { label: 'Común', className: 'common' },
+  uncommon: { label: 'Poco Común', className: 'uncommon' },
+  rare: { label: 'Raro', className: 'rare' },
+  epic: { label: 'Épico', className: 'epic' },
+  legendary: { label: 'Legendario', className: 'legendary' },
+};
+
+function getTierMeta(name) {
+  return TIER_META[name] || { label: 'Sin suerte', className: '' };
+}
+
 Page({
   data: {
-    balance: 500,
+    userId: null,
+    balance: 0,
     cost: 10,
-
-    // Game phase: 'idle' | 'playing' | 'finished'
     phase: 'idle',
-
-    // Current tier info (0 = none reached yet)
     currentTier: 0,
     tierName: '',
     tierClass: '',
     prize: 0,
-
-    // Animation class on the chest ('', 'bounce', 'fail-shake')
     chestAnim: '',
-
-    // Result
     resultProfit: 0,
-
-    // Cooldown to prevent double-taps
     tapping: false,
+    steps: [],
+    stepCursor: 0,
+    finalLevel: 0,
+    prizeMap: [5, 10, 20, 50, 200],
+    finalPrize: 0,
+    serverBalance: null,
   },
 
-  rewardTiers: [
-    { name: 'Común',      prob: 1.00, reward: 2,   class: 'common'   },
-    { name: 'Poco Común', prob: 0.70, reward: 10,  class: 'uncommon' },
-    { name: 'Raro',       prob: 0.40, reward: 25,  class: 'rare'     },
-    { name: 'Épico',      prob: 0.20, reward: 60,  class: 'epic'     },
-    { name: 'Legendario', prob: 0.10, reward: 200, class: 'legendary'},
-  ],
-
-
-
-  // ── Iniciar el juego, cobra los 10 TC ──
-  startGame() {
-    if (this.data.balance < this.data.cost || this.data.phase !== 'idle') return;
-
-    this.setData({
-      balance: this.data.balance - this.data.cost,
-      phase: 'playing',
-      currentTier: 0,
-      tierName: '',
-      tierClass: '',
-      prize: 0,
-      chestAnim: '',
-      resultProfit: 0,
-    });
+  onLoad() {
+    this.bootstrap();
   },
 
-  // ── El jugador toca el cofre ──
+  onShow() {
+    if (this.data.userId && this.data.phase === 'idle') {
+      this.loadBalance();
+    }
+  },
+
+  async bootstrap() {
+    await awaitLogin();
+    const userId = resolveLaravelUserId();
+    this.setData({ userId });
+    await this.loadBalance();
+  },
+
+  async loadBalance() {
+    try {
+      const result = await fetchBalance();
+      this.setData({ balance: result.balance });
+    } catch (error) {
+      console.error('Error loading balance', error);
+    }
+  },
+
+  async startGame() {
+    if (this.data.balance < this.data.cost || this.data.phase !== 'idle' || !this.data.userId) {
+      return;
+    }
+
+    my.showLoading({ content: 'Jugando...' });
+
+    try {
+      const result = await request({
+        url: '/api/rasca/play',
+        method: 'POST',
+        data: {
+          user_id: this.data.userId,
+          bet: this.data.cost,
+        },
+      });
+
+      my.hideLoading();
+
+      const visualData = (result.game && result.game.visual_data) || {};
+      const balance = syncBalanceFromPayload(result);
+
+      this.setData({
+        balance: typeof balance === 'number' ? balance : this.data.balance,
+        phase: 'playing',
+        currentTier: 0,
+        tierName: '',
+        tierClass: '',
+        prize: 0,
+        chestAnim: '',
+        resultProfit: 0,
+        tapping: false,
+        steps: Array.isArray(visualData.steps) ? visualData.steps : [],
+        stepCursor: 0,
+        finalLevel: Number(visualData.final_level) || 0,
+        prizeMap: Array.isArray(visualData.prize_map) ? visualData.prize_map : this.data.prizeMap,
+        finalPrize: normalizePayout(result),
+        serverBalance: balance,
+      });
+    } catch (error) {
+      my.hideLoading();
+      my.showToast({ content: (error && error.message) || 'Error de conexión', type: 'fail' });
+      console.error('API error:', error);
+    }
+  },
+
   tapChest() {
-    if (this.data.phase !== 'playing' || this.data.tapping) return;
+    if (this.data.phase !== 'playing' || this.data.tapping) {
+      return;
+    }
 
-    const nextIndex = this.data.currentTier; // next tier to attempt (0-based index)
-
-    // Already at max tier?
-    if (nextIndex >= this.rewardTiers.length) {
+    const step = this.data.steps[this.data.stepCursor];
+    if (!step) {
       this.finishGame();
       return;
     }
 
-    // Lock against double-taps
     this.setData({ tapping: true });
 
-    const tier = this.rewardTiers[nextIndex];
-    const luck = Math.random();
-    const success = luck <= tier.prob;
+    if (step.passed) {
+      const meta = getTierMeta(step.name);
+      const nextCursor = this.data.stepCursor + 1;
 
-    if (success) {
-      // Advance to this tier
       this.setData({
-        currentTier: nextIndex + 1,
-        tierName: tier.name,
-        tierClass: tier.class,
-        prize: tier.reward,
+        currentTier: step.level,
+        tierName: meta.label,
+        tierClass: meta.className,
+        prize: step.raw_payout,
         chestAnim: 'bounce',
+        stepCursor: nextCursor,
       });
 
-      // Clear animation class after it plays, then allow next tap
       setTimeout(() => {
         this.setData({ chestAnim: '', tapping: false });
 
-        // If we just reached max tier, auto-finish
-        if (nextIndex + 1 >= this.rewardTiers.length) {
+        if (nextCursor >= this.data.steps.length) {
           this.finishGame();
         }
       }, 600);
 
-    } else {
-      // Failed — play fail shake then finish
-      this.setData({ chestAnim: 'fail-shake' });
-      setTimeout(() => {
-        this.setData({ chestAnim: '', tapping: false });
-        this.finishGame();
-      }, 700);
+      return;
     }
+
+    this.setData({
+      chestAnim: 'fail-shake',
+      stepCursor: this.data.stepCursor + 1,
+    });
+
+    setTimeout(() => {
+      this.setData({ chestAnim: '', tapping: false });
+      this.finishGame();
+    }, 700);
   },
 
-  // ── El jugador decide cobrar lo que tiene ──
   surrender() {
-    if (this.data.phase !== 'playing') return;
+    if (this.data.phase !== 'playing') {
+      return;
+    }
+
     this.finishGame();
   },
 
-  // ── Finalizar el juego y mostrar resultado ──
   finishGame() {
-    const prize = this.data.prize;
-    const profit = prize - this.data.cost;
+    const finalPrize = this.data.finalPrize || 0;
+    const finalLevelIndex = Math.max(0, this.data.finalLevel - 1);
+    const finalStep = this.data.steps[finalLevelIndex];
+    const finalMeta = finalStep ? getTierMeta(finalStep.name) : { label: '', className: '' };
 
     this.setData({
       phase: 'finished',
       chestAnim: '',
-      balance: this.data.balance + prize,
-      resultProfit: profit,
+      prize: finalPrize,
+      balance: typeof this.data.serverBalance === 'number' ? this.data.serverBalance : this.data.balance,
+      resultProfit: finalPrize - this.data.cost,
+      tierName: this.data.finalLevel > 0 ? finalMeta.label : '',
+      tierClass: this.data.finalLevel > 0 ? finalMeta.className : '',
+      currentTier: this.data.finalLevel,
     });
   },
 
-  // ── Volver a jugar ──
   resetGame() {
     this.setData({
       phase: 'idle',
@@ -126,6 +189,14 @@ Page({
       prize: 0,
       chestAnim: '',
       resultProfit: 0,
+      tapping: false,
+      steps: [],
+      stepCursor: 0,
+      finalLevel: 0,
+      finalPrize: 0,
+      serverBalance: null,
     });
+
+    this.loadBalance();
   },
 });
