@@ -1,5 +1,5 @@
 const SYMBOLS = [
-  { text: '2', color: '##131313', value: 2 },
+  { text: '2', color: '#131313', value: 2 },
   { text: '10', color: '#51aa5f', value: 10 },
   { text: '20', color: '#80c2dc', value: 20 },
   { text: '50', color: '#3388c6', value: 50 },
