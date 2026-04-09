@@ -28,6 +28,7 @@ Page({
   },
   navigateTo(e) {
     const page = e.currentTarget.dataset.page;
-    my.navigateTo({ url: `/pages/${page}/${page}` });
+    if (page === this.data.activeTab) return;
+    my.redirectTo({ url: `/pages/${page}/${page}` });
   }
 });

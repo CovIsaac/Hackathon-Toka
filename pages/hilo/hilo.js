@@ -47,9 +47,7 @@ Page({
     flipping: false,
     resultMessage: ''
   },
-  goBack() {
-    my.navigateBack();
-  },
+
   startGame() {
     if (this.data.isPlaying || this.data.cost > this.data.balance) return;
     

@@ -1,4 +1,4 @@
-﻿page {
+page {
   background: #F5F6FA;
   height: 100vh;
   overflow: hidden;
@@ -26,13 +26,7 @@
   flex-shrink: 0;
 }
 .title-row { display: flex; align-items: center; gap: 20rpx; }
-.back-btn {
-  font-size: 38rpx;
-  color: #FFFFFF;
-  background: rgba(255,255,255,0.15);
-  border-radius: 18rpx;
-  padding: 10rpx 20rpx;
-}
+
 .title { font-size: 40rpx; font-weight: 700; color: #FFFFFF; }
 .balance {
   background: rgba(255,255,255,0.18);

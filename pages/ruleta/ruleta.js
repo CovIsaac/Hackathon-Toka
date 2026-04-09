@@ -32,9 +32,7 @@ Page({
     this.setData({ reelSymbols: reel });
   },
 
-  goBack() {
-    my.navigateBack();
-  },
+
   spinWheel() {
     if (this.data.spinning || this.data.bet > this.data.balance) return;
 

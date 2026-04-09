@@ -38,21 +38,7 @@ page {
   justify-content: space-between;
 }
 
-.back-btn-wrap {
-  width: 72rpx;
-  height: 72rpx;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.back-arrow {
-  font-size: 38rpx;
-  color: #FFFFFF;
-  font-weight: 500;
-}
 
 .header-title {
   font-size: 40rpx;
