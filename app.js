@@ -1,11 +1,26 @@
+import { AuthService } from './utils/auth';
+
 App({
   onLaunch(options) {
-    // 第一次打开
-    // options.query == {number:1}
     console.info('App onLaunch');
+    // Intentar login automático al iniciar
+    this.initUser();
   },
+  
+  async initUser() {
+    try {
+      const userData = await AuthService.login();
+      console.log('Usuario autenticado correctamente:', userData);
+    } catch (err) {
+      console.error('No se pudo autenticar al usuario:', err);
+    }
+  },
+
   onShow(options) {
-    // 从后台被 scheme 重新打开
-    // options.query == {number:1}
   },
+
+  globalData: {
+    accessToken: null,
+    userId: null
+  }
 });
