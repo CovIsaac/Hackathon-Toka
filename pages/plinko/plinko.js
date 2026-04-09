@@ -39,10 +39,7 @@ Page({
   
   physicsInterval: null,
 
-  goBack() {
-    if (this.physicsInterval) clearInterval(this.physicsInterval);
-    my.navigateBack();
-  },
+
 
   // Light up the peg at [row][col] briefly
   _triggerPegHit(row, col) {

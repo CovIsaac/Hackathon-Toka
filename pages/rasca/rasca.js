@@ -30,9 +30,7 @@ Page({
     { name: 'Legendario', prob: 0.10, reward: 200, class: 'legendary'},
   ],
 
-  goBack() {
-    my.navigateBack();
-  },
+
 
   // ── Iniciar el juego, cobra los 10 TC ──
   startGame() {

@@ -80,9 +80,7 @@ Page({
   _timer: null,
   _saveData: null,
 
-  goBack() {
-    my.navigateBack();
-  },
+
 
   onShow() {
     this.loadData();

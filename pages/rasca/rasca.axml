@@ -4,9 +4,6 @@
   <view class="header-hero">
     <view class="header-inner">
       <view class="header-top-row">
-        <view class="back-btn-wrap" onTap="goBack">
-          <text class="back-arrow">←</text>
-        </view>
         <text class="header-title">Regalo del Destino</text>
         <view class="balance-chip">
           <text class="coin-icon">🪙</text>
@@ -67,7 +64,7 @@
           <!-- Playing -->
           <view class="playing-status" a:if="{{phase === 'playing'}}">
             <view class="tier-badge-active tier-badge-{{tierClass}}">
-              <text class="tier-badge-name">{{tierName || '¡Toca el cofre!'}}</text>
+              <text class="tier-badge-name">{{tierName || '¡Toca el regalo!'}}</text>
             </view>
             <text class="tap-hint">Tocá para seguir intentando suerte →</text>
           </view>

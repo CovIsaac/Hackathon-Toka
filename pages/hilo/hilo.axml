@@ -1,7 +1,6 @@
 <view class="container">
   <view class="header">
     <view class="title-row">
-      <text class="back-btn" onTap="goBack">←</text>
       <text class="title">Hi-Lo</text>
     </view>
     <view class="balance">
