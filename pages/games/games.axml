@@ -1,11 +1,10 @@
 <view class="container">
   <view class="header">
     <view class="title-row">
-      <text class="title">Minijuegos</text>
-    </view>
+      <text class="title">👾 ¡Hola, {{userName}}! 👾</text>    </view>
     <view class="balance">
       <text class="coin-icon">🪙</text>
-      <text class="balance-amount">{{balance}} TP</text>
+      <text class="balance-amount">{{balance}} TC</text>
     </view>
   </view>
 

@@ -19,64 +19,35 @@
     <view class="packages-grid">
       <view class="package-card" onTap="selectPackage" data-price="100" data-cost="1.99">
         <view class="package-icon">🪙</view>
-        <text class="package-amount">100</text>
-        <text class="package-name">TokaCoins</text>
+        <text class="package-amount">100 TC</text>
         <text class="package-cost">$1.99</text>
       </view>
       <view class="package-card" onTap="selectPackage" data-price="500" data-cost="8.99">
         <view class="package-icon">💰</view>
-        <text class="package-amount">500</text>
-        <text class="package-name">TokaCoins</text>
+        <text class="package-amount">500 TC</text>
         <text class="package-cost">$8.99</text>
         <view class="badge">Popular</view>
       </view>
       <view class="package-card" onTap="selectPackage" data-price="1000" data-cost="15.99">
         <view class="package-icon">💎</view>
-        <text class="package-amount">1000</text>
-        <text class="package-name">TokaCoins</text>
+        <text class="package-amount">1000 TC</text>
         <text class="package-cost">$15.99</text>
-        <view class="badge best">Mejor valor</view>
+        <view class="badge best">Mejor Oferta</view>
       </view>
       <view class="package-card" onTap="selectPackage" data-price="2500" data-cost="34.99">
         <view class="package-icon">🏆</view>
-        <text class="package-amount">2500</text>
-        <text class="package-name">TokaCoins</text>
+        <text class="package-amount">2500 TC</text>
         <text class="package-cost">$34.99</text>
       </view>
       <view class="package-card" onTap="selectPackage" data-price="5000" data-cost="64.99">
         <view class="package-icon">👑</view>
-        <text class="package-amount">5000</text>
-        <text class="package-name">TokaCoins</text>
+        <text class="package-amount">5000 TC</text>
         <text class="package-cost">$64.99</text>
       </view>
       <view class="package-card" onTap="selectPackage" data-price="10000" data-cost="119.99">
         <view class="package-icon">🚀</view>
-        <text class="package-amount">10000</text>
-        <text class="package-name">TokaCoins</text>
+        <text class="package-amount">10000 TC</text>
         <text class="package-cost">$119.99</text>
-      </view>
-    </view>
-  </view>
-
-  <view class="info-section">
-    <text class="section-title">MÉTODOS DE PAGO</text>
-    <view class="info-list">
-      <view class="info-item">
-        <text class="info-icon">💳</text>
-        <view class="info-text">
-          <text class="info-title">Tarjeta de crédito / débito</text>
-          <text class="info-desc">Visa, Mastercard, Amex</text>
-        </view>
-        <text class="info-tag">Disponible</text>
-      </view>
-     
-      <view class="info-item">
-        <text class="info-icon">₿</text>
-        <view class="info-text">
-          <text class="info-title">Criptomonedas</text>
-          <text class="info-desc">BTC, ETH, USDT</text>
-        </view>
-        <text class="info-tag">Disponible</text>
       </view>
     </view>
   </view>

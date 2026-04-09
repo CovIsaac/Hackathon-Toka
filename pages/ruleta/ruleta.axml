@@ -5,7 +5,7 @@
     </view>
     <view class="balance">
       <text class="coin-icon">🪙</text>
-      <text class="balance-amount">{{balance}} TP</text>
+      <text class="balance-amount">{{balance}} TC</text>
     </view>
   </view>
 
@@ -38,7 +38,7 @@
       <view class="spin-btn-shadow"></view>
       <view class="spin-btn-front">
         <text class="spin-icon">🎲</text>
-        <text class="spin-text">{{spinning ? 'GIRANDO...' : 'GIRAR'}}</text>
+        <text class="spin-text">{{spinning ? 'GIRANDO...' : 'Jugar (10 TC)'}}</text>
       </view>
     </view>
   </view>

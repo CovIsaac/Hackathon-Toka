@@ -5,7 +5,7 @@
     </view>
     <view class="balance">
       <text class="coin-icon">🪙</text>
-      <text class="balance-amount">{{balance}} TP</text>
+      <text class="balance-amount">{{balance}} TC</text>
     </view>
   </view>
 
@@ -42,6 +42,7 @@
 
   <view class="controls">
     <view class="play-btn {{canPlay ? '' : 'disabled'}}" onTap="playGame">
+      <text class="play-icon">🔵</text>
       <text class="play-text">{{isPlaying ? 'Jugando...' : 'Soltar Bola · 10 TC'}}</text>
     </view>
   </view>

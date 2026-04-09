@@ -13,12 +13,13 @@ page {
 }
 
 /* â”€â”€ HEADER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* HEADER (estilo Gira y Gana) */
 .header {
   background-color: #1736C8;
-  border-bottom-left-radius: 48rpx;
-  border-bottom-right-radius: 48rpx;
+  border-bottom-left-radius: 40rpx;
+  border-bottom-right-radius: 40rpx;
   margin: 0 -28rpx 24rpx;
-  padding: 56rpx 32rpx 60rpx;
+  padding: 40rpx 32rpx 38rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -355,7 +356,7 @@ page {
 .bank-unit { font-size: 20rpx; color: #B8B8C2; margin-top: 4rpx; font-weight: 600; }
 
 .cobrar-btn {
-  background: #1736C8;
+  background: linear-gradient(135deg, #1736C8 0%, #4F6BEB 100%);
   border-radius: 18rpx;
   padding: 18rpx 28rpx;
   display: flex;
@@ -386,7 +387,7 @@ page {
 .action-row { margin-bottom: 16rpx; }
 
 .regar-btn {
-  background: #1736C8;
+  background: linear-gradient(135deg, #1736C8 0%, #4F6BEB 100%);
   border-radius: 20rpx;
   padding: 20rpx 24rpx;
   display: flex;

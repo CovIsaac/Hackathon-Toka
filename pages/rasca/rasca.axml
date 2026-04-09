@@ -1,15 +1,13 @@
 <view class="page-wrapper">
 
-  <!-- ── HEADER HERO ── -->
-  <view class="header-hero">
-    <view class="header-inner">
-      <view class="header-top-row">
-        <text class="header-title">Regalo del Destino</text>
-        <view class="balance-chip">
-          <text class="coin-icon">🪙</text>
-          <text class="balance-amount">{{balance}} TC</text>
-        </view>
-      </view>
+  <!-- ── HEADER ── -->
+  <view class="header">
+    <view class="title-row">
+      <text class="title">Regalo del Destino</text>
+    </view>
+    <view class="balance">
+      <text class="coin-icon">🪙</text>
+      <text class="balance-amount">{{balance}} TC</text>
     </view>
   </view>
 
@@ -96,7 +94,7 @@
         a:if="{{phase === 'idle'}}"
       >
         <text class="start-btn-icon">🎁</text>
-        <text class="start-btn-text">Iniciar Juego · 10 TC</text>
+        <text class="start-btn-text">Jugar (10 TC)</text>
       </view>
 
      

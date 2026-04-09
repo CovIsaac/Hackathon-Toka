@@ -5,13 +5,13 @@
     </view>
     <view class="balance">
       <text class="coin-icon">🪙</text>
-      <text class="balance-amount">{{balance}} TP</text>
+      <text class="balance-amount">{{balance}} TC</text>
     </view>
   </view>
 
   <view class="points-display">
     <text class="points-label">Tus TokaCoins</text>
-    <text class="points-value">{{balance}} TP</text>
+    <text class="points-value">{{balance}} TC</text>
   </view>
 
   <view class="rewards-section">
@@ -20,37 +20,37 @@
       <view class="reward-card">
         <text class="reward-icon">🎫</text>
         <text class="reward-name">Cupón $5</text>
-        <text class="reward-cost">500 TP</text>
+        <text class="reward-cost">500 TC</text>
         <view class="redeem-btn" onTap="redeem" data-cost="500">Canjear</view>
       </view>
       <view class="reward-card">
         <text class="reward-icon">🎁</text>
         <text class="reward-name">Caja Sorpresa</text>
-        <text class="reward-cost">800 TP</text>
+        <text class="reward-cost">800 TC</text>
         <view class="redeem-btn" onTap="redeem" data-cost="800">Canjear</view>
       </view>
       <view class="reward-card">
         <text class="reward-icon">👕</text>
         <text class="reward-name">Camiseta Oficial</text>
-        <text class="reward-cost">2000 TP</text>
+        <text class="reward-cost">2000 TC</text>
         <view class="redeem-btn" onTap="redeem" data-cost="2000">Canjear</view>
       </view>
       <view class="reward-card">
         <text class="reward-icon">🎧</text>
         <text class="reward-name">Audífonos</text>
-        <text class="reward-cost">5000 TP</text>
+        <text class="reward-cost">5000 TC</text>
         <view class="redeem-btn" onTap="redeem" data-cost="5000">Canjear</view>
       </view>
       <view class="reward-card">
         <text class="reward-icon">📱</text>
         <text class="reward-name">iPhone 15</text>
-        <text class="reward-cost">50000 TP</text>
+        <text class="reward-cost">50000 TC</text>
         <view class="redeem-btn" onTap="redeem" data-cost="50000">Canjear</view>
       </view>
       <view class="reward-card">
         <text class="reward-icon">🚗</text>
         <text class="reward-name">Auto Sport</text>
-        <text class="reward-cost">100000 TP</text>
+        <text class="reward-cost">100000 TC</text>
         <view class="redeem-btn" onTap="redeem" data-cost="100000">Canjear</view>
       </view>
     </view>

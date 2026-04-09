@@ -15,41 +15,31 @@ page {
   flex-direction: column;
 }
 
-/* ── HEADER HERO ── */
-.header-hero {
+/* ── HEADER (estilo Gira y Gana) ── */
+.header {
   background-color: #1736C8;
-  border-bottom-left-radius: 48rpx;
-  border-bottom-right-radius: 48rpx;
-  padding-bottom: 56rpx;
-  margin-bottom: -28rpx;
-  box-shadow: 0 10rpx 30rpx rgba(23, 54, 200, 0.2);
+  border-bottom-left-radius: 40rpx;
+  border-bottom-right-radius: 40rpx;
+  padding: 40rpx 32rpx 38rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28rpx;
 }
 
-.header-inner {
-  padding: 56rpx 32rpx 0 32rpx;
+.title-row {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 20rpx;
 }
 
-.header-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-
-
-.header-title {
+.title {
   font-size: 40rpx;
   font-weight: 700;
   color: #FFFFFF;
-  letter-spacing: 0.5rpx;
-  flex: 1;
-  text-align: center;
 }
 
-.balance-chip {
+.balance {
   background: rgba(255, 255, 255, 0.18);
   border-radius: 32rpx;
   padding: 14rpx 22rpx;
@@ -69,16 +59,9 @@ page {
   color: #FFFFFF;
 }
 
-.header-subtitle {
-  font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.8);
-  text-align: center;
-  padding-bottom: 8rpx;
-}
-
 /* ── CONTENIDO PRINCIPAL ── */
 .content-area {
-  padding: 44rpx 28rpx 48rpx;
+  padding: 0 28rpx 48rpx;
   display: flex;
   flex-direction: column;
   gap: 32rpx;
@@ -153,7 +136,8 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 50rpx;
   background: radial-gradient(circle at center, #2A2A4E 0%, #1A1A2E 100%);
   overflow: hidden;
   transition: background 0.8s ease;
@@ -258,11 +242,11 @@ page {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 140rpx;
+  height: 300rpx;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 30rpx;
+  padding-bottom: 24rpx;
   z-index: 10;
 }
 
@@ -321,10 +305,11 @@ page {
 }
 
 .final-tier-name {
-  font-size: 20rpx;
+  font-size: 30rpx;
   font-weight: 800;
   color: #FFF;
   text-transform: uppercase;
+  letter-spacing: 2rpx;
 }
 
 .prize-reveal {
