@@ -168,11 +168,8 @@ page {
 }
 
 /* ── CONTROLS ── */
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: 24rpx;
-}
+.controls { padding: 0 28rpx; margin-bottom: 24rpx; }
+
 
 .spin-btn {
   border-radius: 24rpx;

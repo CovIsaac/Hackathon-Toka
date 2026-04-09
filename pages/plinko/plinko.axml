@@ -43,7 +43,7 @@
   <view class="controls">
     <view class="play-btn {{canPlay ? '' : 'disabled'}}" onTap="playGame">
       <text class="play-icon">🔵</text>
-      <text class="play-text">{{isPlaying ? 'Jugando...' : 'Soltar Bola · 10 TC'}}</text>
+      <text class="play-text">{{isPlaying ? 'Jugando...' : 'Jugar (10 TC)'}}</text>
     </view>
   </view>
 

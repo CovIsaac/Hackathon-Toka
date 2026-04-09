@@ -83,7 +83,7 @@
   <view class="controls" a:if="{{!isPlaying}}">
     <view class="start-btn" onTap="startGame">
       <text class="start-icon">♠</text>
-      <text class="start-text">Jugar · 10 TC</text>
+      <text class="start-text">Jugar (10 TC)</text>
     </view>
 
     <view class="result-panel {{showResult ? 'show' : ''}}">

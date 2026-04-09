@@ -1,7 +1,12 @@
 <view class="container">
   <view class="header">
     <view class="title-row">
-      <text class="title">👾 ¡Hola, {{userName}}! 👾</text>    </view>
+      <view class="streak-flame-wrap">
+        <text class="flame-emoji">🔥</text>
+        <text class="flame-count">{{streak}}</text>
+      </view>
+      <text class="title">¡Hola, {{userName}}!</text>
+    </view>
     <view class="balance">
       <text class="coin-icon">🪙</text>
       <text class="balance-amount">{{balance}} TC</text>
@@ -68,25 +73,7 @@
     </view>
   </view>
 
-  <view class="stats-summary">
-    <view class="stat-box">
-      <text class="stat-icon">🎮</text>
-      <text class="stat-value">{{gamesPlayed}}</text>
-      <text class="stat-label">Jugados</text>
-    </view>
-    <view class="stat-box win">
-      <text class="stat-icon">💰</text>
-      <text class="stat-value">{{totalWon}}</text>
-      <text class="stat-label">Ganado</text>
-    </view>
-    <view class="stat-box">
-      <text class="stat-icon">🔥</text>
-      <text class="stat-value">{{streak}}</text>
-      <text class="stat-label">Racha</text>
-    </view>
-  </view>
-
-  <view class="navbar">
+<view class="navbar">
     <view class="nav-item active" onTap="navigateTo" data-page="games">
       <text class="nav-icon">🎮</text>
       <text class="nav-text">Juegos</text>

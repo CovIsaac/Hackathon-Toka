@@ -397,8 +397,8 @@ page {
 .regar-btn.disabled { background: #F3F3F6; }
 .regar-emoji { font-size: 38rpx; }
 .regar-info { display: flex; flex-direction: column; gap: 4rpx; }
-.regar-text { font-size: 28rpx; font-weight: 700; color: #FFFFFF; }
-.regar-hint { font-size: 21rpx; color: rgba(255,255,255,0.7); }
+.regar-text { font-size: 35rpx; font-weight: 700; color: #FFFFFF; }
+.regar-hint { font-size: 28rpx; color: rgba(255,255,255,0.7); }
 .regar-btn.disabled .regar-text  { color: #B8B8C2; }
 .regar-btn.disabled .regar-hint  { color: #B8B8C2; }
 .regar-btn.disabled .regar-emoji { opacity: 0.3; }
