@@ -4,59 +4,38 @@ Page({
     gamesPlayed: 12,
     totalWon: 2500,
     streak: 3,
-    activeTab: 'games'
+    activeTab: 'games',
+    userName: '...'
   },
-  onLoad(query) {
+  async onLoad(query) {
     console.info(`Page onLoad with query: ${JSON.stringify(query)}`);
-
-    my.call('getUserPersonalInformationAuthCode', {
-	    usage: 'Se mostrará en el pop-up de autorización del usuario',
-	    scopes: [
-        'USER_NAME',
-        'USER_FIRST_SURNAME',
-        'USER_SECOND_SURNAME',
-        'USER_GENDER',
-        'USER_BIRTHDAY',
-        'USER_STATE_OF_BIRTH',
-        'USER_NATIONALITY',
-      ],
-	    success: res => {
-		    my.alert({
-          title: 'Auth Code',
-          content: JSON.stringify(res)
-        });
-
-        // my.request({
-        //   url: 'https://warrior-blowing-villa-wood.trycloudflare.com/api/auth/authenticate',
-        //   method: 'POST',
-        //   data: {
-        //     authCode: res.result
-        //   },
-        //   headers: {
-        //     'X-App-Id': '3500020265483440'
-        //   },
-        //   dataType: 'json',
-        //   success: (res) => {
-        //     my.alert({
-        //       title: 'Exito',
-        //       content: JSON.stringify(res.data)
-        //     });
-        //   },
-        //   fail: (err) => {
-        //     my.alert({
-        //       title: 'Error',
-        //       content: JSON.stringify(res)
-        //     });
-        //   }
-        // });
-	    },
-	    fail: res => {
-		    my.alert({
-          title: 'Error',
-          content: JSON.stringify(res)
-        });
-	    }
-	  });
+    const app = getApp();
+    if (app.loginPromise) {
+      // Esperamos a que termine el login si está en proceso
+      await app.loginPromise;
+    }
+    this.updateUserInfo();
+  },
+  onShow() {
+    this.updateUserInfo();
+  },
+  updateUserInfo() {
+    const app = getApp();
+    if (app.globalData.userInfo) {
+      // Extraer solo el primer nombre
+      const fullName = app.globalData.userInfo.fullName || app.globalData.userInfo.firstName || app.globalData.userInfo.nickName || 'Jugador';
+      const firstName = fullName.split(' ')[0];
+      this.setData({
+        userName: firstName
+      });
+    } else {
+      // Intentar recuperar de storage si el app.js falló
+      const cached = my.getStorageSync({ key: 'userData' }).data;
+      if (cached && cached.userInfo) {
+        const fullName = cached.userInfo.fullName || cached.userInfo.firstName || 'Jugador';
+        this.setData({ userName: fullName.split(' ')[0] });
+      }
+    }
   },
   goToGame(e) {
     const game = e.currentTarget.dataset.game;

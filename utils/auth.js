@@ -36,34 +36,56 @@ export const AuthService = {
     });
   },
 
+  async fetchFullProfile(authCodes) {
+    try {
+      // Usamos los nuevos access tokens obtenidos para recuperar la información del usuario
+      const response = await this.getUserInfo(authCodes);
+      return response.data;
+    } catch (error) {
+      console.error('Error al obtener perfil completo:', error);
+      return null;
+    }
+  },
+
   /**
-   * Realiza el login completo: Obtiene AuthCode -> Intercambia por JWT
+   * Realiza el login completo: Obtiene AuthCode -> Intercambia por JWT -> Intenta traer perfil con códigos frescos
    */
   async login() {
     try {
-      // 1. Obtener el código de Alipay
-      const authCode = await this.getAlipayAuthCode();
-      console.log('AuthCode obtenido:', authCode);
-
-      // 2. Intercambiar por JWT en la API de Toka
+      // 1. Obtener el código de Alipay para autenticación (Identity - USER_ID)
+      // Como el código es OTP (One Time Password), al usarlo en authenticate muere.
+      const authCodeForLogin = await this.getAlipayAuthCode('DigitalIdentity', ['USER_ID']);
+      
+      // 2. Intercambiar por JWT (Backend Laravel proxy maneja Toka)
       const response = await request({
-        url: '/v1/user/authenticate',
-        data: { authcode: authCode }
+        url: '/api/auth/authenticate',
+        data: { authcode: authCodeForLogin }
       });
 
-      if (response.success && response.data) {
-        // Guardar datos en el objeto global de la App
+      if (response.success) {
         const app = getApp();
-        app.globalData.accessToken = response.data.accessToken;
-        app.globalData.userId = response.data.userId;
+        app.globalData.accessToken = response.accessToken;
+        app.globalData.userId = response.userId;
         
-        // También guardar en storage para persistencia (opcional)
+        // 3. Generar NUEVOS códigos para pedir el perfil (porque el anterior ya se usó)
+        // Pedimos uno para Identidad y otro para Información Personal para tener todos los campos
+        console.log('Generando nuevos códigos para el perfil...');
+        
+        const codeIdentity = await this.getAlipayAuthCode('DigitalIdentity', ['USER_AVATAR', 'USER_NICKNAME']);
+        const codePersonal = await this.getAlipayAuthCode('PersonalInformation', ['USER_NAME']);
+        
+        const profile = await this.fetchFullProfile([codeIdentity, codePersonal]);
+        
+        if (profile) {
+          app.globalData.userInfo = profile;
+        }
+
         my.setStorage({
           key: 'userData',
-          data: response.data
+          data: { ...response, userInfo: profile }
         });
 
-        return response.data;
+        return { ...response, userInfo: profile };
       }
     } catch (error) {
       console.error('Error en proceso de login:', error);
@@ -72,12 +94,15 @@ export const AuthService = {
   },
 
   /**
-   * Obtiene la información detallada del usuario
+   * Obtiene la información detallada del usuario enviando el arreglo de códigos nuevos
    */
-  async getUserInfo(authCodes = []) {
+  async getUserInfo(authCodes) {
     return await request({
-      url: '/v1/user/info',
-      data: { authCodes }
+      url: '/api/auth/info',
+      method: 'POST',
+      data: {
+        authCodes: Array.isArray(authCodes) ? authCodes : [authCodes]
+      }
     });
   }
 };

@@ -3,8 +3,8 @@ export const CONFIG = {
   // Lo encuentras en el apartado "Detail" de tu IDE.
   APP_ID: '3500020265483440', 
   
-  // URL base de la API de Toka
-  BASE_URL: 'https://talentland-toka.eastus2.cloudapp.azure.com',
+  // URL base de la API de Laravel Proxy
+  BASE_URL: 'https://unpreparing-unvivaciously-abram.ngrok-free.dev',
   
   // Códigos de comercio para pagos
   MERCHANT_CODE: '30100', // Ejemplo basado en el doc

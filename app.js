@@ -3,16 +3,18 @@ import { AuthService } from './utils/auth';
 App({
   onLaunch(options) {
     console.info('App onLaunch');
-    // Intentar login automático al iniciar
-    this.initUser();
+    // Guardar la promesa globalmente para que otras páginas la puedan esperar
+    this.loginPromise = this.initUser();
   },
   
   async initUser() {
     try {
       const userData = await AuthService.login();
       console.log('Usuario autenticado correctamente:', userData);
+      return userData; // Retornar la data es clave aquí
     } catch (err) {
       console.error('No se pudo autenticar al usuario:', err);
+      throw err;
     }
   },
 
@@ -21,6 +23,7 @@ App({
 
   globalData: {
     accessToken: null,
-    userId: null
+    userId: null,
+    userInfo: null
   }
 });
